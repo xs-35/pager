@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سورة كافيه | Sora Café - نظام الطلبات والبيجر الذكي</title>
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts: Tajawal & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4A2C18;
+            --primary-light: #6F4326;
+            --secondary: #D4A373;
+            --accent: #E69A45;
+            --bg-main: #FAF6F0;
+            --bg-card: #FFFFFF;
+            --text-main: #2C1A10;
+            --text-muted: #786356;
+            --success: #2E7D32;
+            --warning: #ED6C02;
+            --danger: #D32F2F;
+            --border-radius: 16px;
+            --shadow: 0 10px 30px rgba(74, 44, 24, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        body[dir="ltr"] * {
+            font-family: 'Poppins', 'Tajawal', sans-serif;
+        }
+
+        /* Navbar */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .brand-text h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .btn-gold {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .btn-outline {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 25px 5%;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Panels */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid rgba(212, 163, 115, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--bg-main);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Customer Tracker Specific */
+        .pager-box {
+            text-align: center;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .led-display {
+            background: #1A120B;
+            color: #FF9F1C;
+            font-family: 'Courier New', monospace;
+            font-size: 4.5rem;
+            font-weight: 900;
+            padding: 20px;
+            border-radius: 20px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(255, 159, 28, 0.7);
+            border: 4px solid #3C2A21;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .led-display.ready-glow {
+            color: #00FF66;
+            text-shadow: 0 0 25px rgba(0, 255, 102, 0.9);
+            border-color: #00FF66;
+            animation: pulseAlarm 1s infinite;
+        }
+
+        @keyframes pulseAlarm {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 102, 0.7); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px 10px rgba(0, 255, 102, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 102, 0); }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .status-preparing { background: #FFF3E0; color: #E65100; }
+        .status-ready { background: #E8F5E9; color: #1B5E20; animation: bounce 1s infinite; }
+        .status-completed { background: #ECEFF1; color: #37474F; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: start;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E6DCD3;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background: #FFFDFB;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        /* Menu Selection Grid for Staff */
+        .menu-item-btn {
+            background: var(--bg-main);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-item-btn:hover {
+            border-color: var(--secondary);
+            background: white;
+        }
+
+        .menu-item-btn.selected {
+            border-color: var(--primary);
+            background: #F3E5D8;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: start;
+            border-bottom: 1px solid #EEE6DF;
+        }
+
+        th {
+            background: var(--bg-main);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border: 3px dashed var(--secondary);
+            border-radius: 16px;
+            width: fit-content;
+            cursor: pointer;
+        }
+
+        /* Admin Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #E6DCD3;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Star Rating */
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2rem;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .stars i {
+            color: #DDD;
+            transition: color 0.2s;
+        }
+
+        .stars i.active {
+            color: #FFB400;
+        }
+
+        /* Mini Game Canvas */
+        #game-area {
+            background: #2C1A10;
+            border-radius: 14px;
+            padding: 15px;
+            color: white;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #coffee-canvas {
+            background: #3E2723;
+            border-radius: 10px;
+            display: block;
+            margin: 10px auto;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .loyalty-pill {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            color: #2C1A10;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid #E6DCD3;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body dir="rtl">
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo"><i class="fas fa-mug-hot"></i></div>
+            <div class="brand-text">
+                <h1 data-i18n="cafeName">سورة كافيه | Sora Café</h1>
+                <span data-i18n="cafeLocation">رابغ - نظام البيجر الذكي والولاء</span>
+            </div>
+        </div>
+        <div class="nav-controls">
+            <button class="btn btn-outline" onclick="toggleLanguage()" id="lang-btn">
+                <i class="fas fa-globe"></i> <span>English</span>
+            </button>
+            <button class="btn btn-gold" onclick="switchView('customer')" id="nav-customer">
+                <i class="fas fa-bell"></i> <span data-i18n="customerScreen">شاشة العميل</span>
+            </button>
+            <button class="btn btn-outline" onclick="openLoginModal()" id="nav-login">
+                <i class="fas fa-user-lock"></i> <span data-i18n="staffAdminLogin">دخول الموظفين / الإدارة</span>
+            </button>
+            <button class="btn btn-danger" onclick="logout()" id="nav-logout" style="display: none;">
+                <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">تسجيل خروج</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= 1. CUSTOMER VIEW (NO LOGIN REQUIRED) ================= -->
+        <section id="view-customer" class="view-section active">
+            <div class="pager-box">
+                <!-- Quick Order Lookup Bar (in case customer wants to type order number manually or came via QR) -->
+                <div class="card" style="padding: 15px; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="manual-order-input" class="form-control" placeholder="أدخل رقم الطلب لمتابعته (مثال: 101)..." data-i18n-placeholder="enterOrderPlaceholder">
+                        <button class="btn btn-primary" onclick="loadOrderByInput()">
+                            <i class="fas fa-search"></i> <span data-i18n="trackBtn">تتبع</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Order Card -->
+                <div class="card" id="customer-order-card">
+                    <div id="no-order-state">
+                        <i class="fas fa-qrcode" style="font-size: 4rem; color: var(--secondary); margin-bottom: 15px;"></i>
+                        <h2 data-i18n="welcomeCustomer">أهلاً بك في سورة كافيه!</h2>
+                        <p style="color: var(--text-muted); margin: 10px 0 20px;" data-i18n="scanInstruction">
+                            امسح رمز الـ QR الخاص بطلبك أو أدخل رقم الطلب في الأعلى لمتابعة حالة التحضير والتنبيه الصوتي الفوري.
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                            <a href="https://maps.google.com/?q=sora+cafe+rabigh" target="_blank" class="btn btn-outline" style="color: var(--primary); border-color: var(--primary);">
+                                <i class="fas fa-map-marker-alt"></i> <span data-i18n="locationBtn">موقعنا في رابغ</span>
+                            </a>
+                            <button class="btn btn-gold" onclick="showMenuModal()">
+                                <i class="fas fa-book-open"></i> <span data-i18n="menuBtn">المنيو الإلكتروني</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="active-order-state" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="loyalty-pill" id="cust-loyalty-badge">
+                                <i class="fas fa-star"></i> <span id="cust-points">0</span> <span data-i18n="points">نقطة</span>
+                            </span>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">
+                                <i class="fas fa-user-tie"></i> <span data-i18n="preparedBy">الباريستا:</span> <strong id="cust-barista">-</strong>
+                            </span>
+                        </div>
+
+                        <div class="led-display" id="cust-led-number">#101</div>
+
+                        <div id="cust-status-badge" class="status-badge status-preparing">
+                            <i class="fas fa-spinner fa-spin"></i> <span data-i18n="statusPreparing">طلبك قيد التحضير...</span>
+                        </div>
+
+                        <p id="cust-sound-note" style="font-size: 0.85rem; color: var(--warning); font-weight: 700; margin-bottom: 15px;">
+                            <i class="fas fa-volume-up"></i> <span data-i18n="unmuteNote">يرجى التأكد من رفع صوت الجوال لسماع تنبيه الجهوزية</span>
+                        </p>
+
+                        <!-- Order Items Summary -->
+                        <div style="background: var(--bg-main); padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: start;">
+                            <strong style="color: var(--primary); font-size: 0.9rem;" data-i18n="orderDetails">تفاصيل الطلب:</strong>
+                            <p id="cust-items-list" style="margin-top: 5px; font-weight: 600;"></p>
+                            <small style="color: var(--text-muted);" id="cust-time-info"></small>
+                        </div>
+
+                        <!-- Confirm Receipt Button (Only shows when READY) -->
+                        <button id="btn-confirm-receipt" class="btn btn-success" style="width: 100%; justify-content: center; padding: 15px; font-size: 1.2rem; display: none;" onclick="confirmOrderReceipt()">
+                            <i class="fas fa-check-circle"></i> <span data-i18n="confirmReceiptBtn">تم استلام الطلب (إيقاف الصوت)</span>
+                        </button>
+
+                        <!-- Interactive Mini-Game while waiting -->
+                        <div id="game-area">
+                            <h4 style="color: var(--secondary);"><i class="fas fa-gamepad"></i> <span data-i18n="gameTitle">تسلّى بجمع حبات القهوة أثناء انتظار طلبك!</span></h4>
+                            <p style="font-size: 0.8rem; opacity: 0.8;" data-i18n="gameDesc">اضغط على الكوب أو حركه لالتقاط حبات البن (+10 نقاط ترفيهية)</p>
+                            <canvas id="coffee-canvas" width="300" height="160"></canvas>
+                            <div><span data-i18n="gameScore">النتيجة:</span> <strong id="game-score-val">0</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loyalty Registration Box -->
+                <div class="card">
+                    <h3 class="card-title" style="justify-content: center;"><i class="fas fa-gift"></i> <span data-i18n="loyaltyProgram">برنامج ولاء سورة كافيه</span></h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;" data-i18n="loyaltyDesc">
+                        أدخل رقم جوالك للاستعلام عن نقاطك أو تفعيل تجميع النقاط مع كل طلب!
+                    </p>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="tel" id="loyalty-phone-check" class="form-control" placeholder="05XXXXXXXX">
+                        <button class="btn btn-primary" onclick="checkLoyaltyPoints()" data-i18n="checkBtn">استعلام</button>
+                    </div>
+                    <div id="loyalty-result" style="margin-top: 10px; font-weight: 700; color: var(--success);"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. STAFF / BARISTA VIEW ================= -->
+        <section id="view-staff" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-cash-register"></i> <span data-i18n="staffPanelTitle">لوحة الكاشير والباريستا</span></h2>
+                    <span class="badge" style="background: var(--bg-main); padding: 6px 12px; border-radius: 8px; font-weight: 700;">
+                        <i class="fas fa-user-check"></i> <span id="logged-staff-name">الموظف</span>
+                    </span>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Create New Order -->
+                    <div style="background: var(--bg-main); padding: 20px; border-radius: 14px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);"><i class="fas fa-plus-circle"></i> <span data-i18n="newOrderTitle">تسجيل طلب جديد + توليد QR</span></h3>
+                        
+                        <div class="form-group">
+                            <label data-i18n="selectBarista">اسم الموظف / الباريستا المنفذ</label>
+                            <select id="staff-select-barista" class="form-control"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label data-i18n="customerPhone">رقم جوال العميل (اختياري لنقاط الولاء)</label>
+                            <input type="tel" id="order-customer-phone" class="form-control" placeholder="05XXXXXXXX">
+                        </div>
+
+                        <div class="form-group">
+                            <label data-i18n="selectProducts">اختر المنتجات من المنيو:</label>
+                            <div id="staff-menu-grid" class="grid-3" style="max-height: 220px; overflow-y: auto; padding: 5px;"></div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0; font-weight: 800; font-size: 1.1rem;">
+                            <span data-i18n="totalAmount">الإجمالي:</span>
+                            <span id="order-total-price" style="color: var(--success);">0 ر.س</span>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1.05rem;" onclick="createNewOrder()">
+                            <i class="fas fa-qrcode"></i> <span data-i18n="createOrderQrBtn">إصدار الطلب وعرض باركود QR</span>
+                        </button>
+                    </div>
+
+                    <!-- Active Orders Queue -->
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: var(--primary);"><i class="fas fa-tasks"></i> <span data-i18n="activeOrdersQueue">الطلبات النشطة حالياً</span></h3>
+                        <div id="staff-orders-list" style="display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. ADMIN VIEW (FULL CRUD) ================= -->
+        <section id="view-admin" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-crown"></i> <span data-i18n="adminPanelTitle">لوحة تحكم الإدارة الشاملة (Admin)</span></h2>
+                    <div style="display: flex; gap: 10px;">
+                        <span class="loyalty-pill"><i class="fas fa-chart-line"></i> <span id="admin-total-orders">0</span> <span data-i18n="ordersCount">طلب</span></span>
+                    </div>
+                </div>
+
+                <!-- Admin Navigation Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchAdminTab('orders', this)"><i class="fas fa-receipt"></i> <span data-i18n="tabOrders">سجل الطلبات وأوقات الخدمة</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('products', this)"><i class="fas fa-coffee"></i> <span data-i18n="tabProducts">إدارة المنيو والأسعار</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('staff', this)"><i class="fas fa-users-cog"></i> <span data-i18n="tabStaff">إدارة الموظفين والباريستا</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('complaints', this)"><i class="fas fa-headset"></i> <span data-i18n="tabComplaints">الشكاوى والتواصل</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('montage', this)"><i class="fas fa-film"></i> <span data-i18n="tabMontage">المونتاج والعروض الترويجية</span></button>
+                </div>
+
+                <!-- TAB 1: ORDERS & SERVICE TIME -->
+                <div id="admin-tab-orders" class="admin-tab-content">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colOrderNum">رقم الطلب</th>
+                                    <th data-i18n="colItems">الطلبات</th>
+                                    <th data-i18n="colBarista">الموظف المنفذ</th>
+                                    <th data-i18n="colDuration">الوقت المستهلك</th>
+                                    <th data-i18n="colStatus">الحالة</th>
+                                    <th data-i18n="colRating">التقييم</th>
+                                    <th data-i18n="colActions">إجراءات (تعديل / حذف)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PRODUCTS CRUD -->
+                <div id="admin-tab-products" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 id="product-form-title" style="margin-bottom: 10px;" data-i18n="addProductTitle">إضافة منتج جديد للمنيو</h4>
+                        <input type="hidden" id="edit-product-id">
+                        <div class="grid-3">
+                            <input type="text" id="prod-name-ar" class="form-control" placeholder="اسم المنتج (عربي)">
+                            <input type="text" id="prod-name-en" class="form-control" placeholder="Product Name (English)">
+                            <input type="number" id="prod-price" class="form-control" placeholder="السعر (ر.س)">
+                        </div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="saveProduct()"><i class="fas fa-save"></i> <span data-i18n="saveBtn">حفظ المنتج</span></button>
+                            <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="resetProductForm()" data-i18n="cancelBtn">إلغاء</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="colProdAr">الاسم بالعربي</th>
+                                    <th data-i18n="colProdEn">الاسم بالإنجليزي</th>
+                                    <th data-i18n="colPrice">السعر</th>
+                                    <th data-i18n="colActions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: STAFF CRUD -->
+                <div id="admin-tab-staff" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 id="staff-form-title" style="margin-bottom: 10px;" data-i18n="addStaffTitle">إضافة موظف / باريستا جديد</h4>
+                        <input type="hidden" id="edit-staff-id">
+                        <div class="grid-3">
+                            <input type="text" id="staff-name" class="form-control" placeholder="اسم الموظف الكامل">
+                            <input type="text" id="staff-role" class="form-control" placeholder="المسمى (مثال: باريستا / كاشير)">
+                            <input type="tel" id="staff-phone" class="form-control" placeholder="رقم الجوال للتواصل">
+                        </div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="saveStaff()"><i class="fas fa-user-plus"></i> <span data-i18n="saveStaffBtn">حفظ الموظف</span></button>
+                            <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="resetStaffForm()" data-i18n="cancelBtn">إلغاء</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colStaffName">الاسم</th>
+                                    <th data-i18n="colStaffRole">الدور الوظيفي</th>
+                                    <th data-i18n="colStaffPhone">الجوال</th>
+                                    <th data-i18n="colStaffOrders">الطلبات المنجزة</th>
+                                    <th data-i18n="colActions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-staff-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: COMPLAINTS & SUPPORT CRUD -->
+                <div id="admin-tab-complaints" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 10px;" data-i18n="addComplaintTitle">تسجيل ملاحظة / شكوى عميل للمتابعة</h4>
+                        <input type="hidden" id="edit-complaint-id">
+                        <div class="grid-3">
+                            <input type="text" id="comp-customer" class="form-control" placeholder="اسم العميل أو رقم الطلب">
+                            <input type="tel" id="comp-phone" class="form-control" placeholder="رقم جوال العميل (9665...)">
+                            <input type="text" id="comp-text" class="form-control" placeholder="تفاصيل الشكوى أو الملاحظة">
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-primary" onclick="saveComplaint()"><i class="fas fa-plus"></i> <span data-i18n="saveComplaintBtn">حفظ السجل</span></button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colCompCust">العميل / الطلب</th>
+                                    <th data-i18n="colCompDetails">الملاحظة</th>
+                                    <th data-i18n="colStatus">الحالة</th>
+                                    <th data-i18n="colActions">تواصل وإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-complaints-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: MONTAGE & PROMO MEDIA CRUD -->
+                <div id="admin-tab-montage" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 10px;" data-i18n="montageTitle">إدارة شاشات العرض والمونتاج الترويجي للكافيه</h4>
+                        <input type="hidden" id="edit-montage-id">
+                        <div class="grid-3">
+                            <input type="text" id="montage-title" class="form-control" placeholder="عنوان العرض / الفيديو الترويجي">
+                            <input type="text" id="montage-desc" class="form-control" placeholder="نص الإعلان الذي يظهر للعملاء">
+                            <input type="text" id="montage-duration" class="form-control" placeholder="مدة العرض (مثال: 15 ثانية)">
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-gold" onclick="saveMontage()"><i class="fas fa-video"></i> <span data-i18n="saveMontageBtn">إضافة للمونتاج</span></button>
+                        </div>
+                    </div>
+                    <div id="admin-montage-list" class="grid-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-box">
+            <h2 style="color: var(--primary); margin-bottom: 10px;"><i class="fas fa-shield-alt"></i> <span data-i18n="loginModalTitle">تسجيل الدخول للنظام</span></h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;"    ايوه data-i18n="loginHint">
+                الأدمن: admin / 1234 &nbsp;|&nbsp; الموظف: use / 123
+            </p>
+            <div class="form-group">
+                <label data-i18n="usernameLabel">اسم المستخدم</label>
+                <input type="text" id="login-username" class="form-control" placeholder="admin أو use">
+            </div>
+            <div class="form-group">
+                <label data-i18n="passwordLabel">كلمة المرور</label>
+                <input type="password" id="login-password" class="form-control" placeholder="••••">
+            </div>
+            <p id="login-error" style="color: var(--danger); font-weight: 700; margin-bottom: 10px; display: none;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" style="flex: 1; justify-content: center;" onclick="handleLogin()" data-i18n="loginBtn">دخول</button>
+                <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="closeModal('login-modal')" data-i18n="cancelBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Display Modal (After Staff Creates Order) -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="modal-box">
+            <span class="status-badge status-preparing" style="font-size: 0.9rem;" data-i18n="orderCreatedBadge">تم إصدار الطلب بنجاح!</span>
+            <h2 style="color: var(--primary);"><span data-i18n="orderNumLabel">طلب رقم</span> <span id="modal-qr-order-num">#101</span></h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;" data-i18n="qrScanPrompt">
+                اطلب من العميل مسح الباركود بكاميرا الجوال (أو اضغط على الباركود لمعاينة صفحة العميل مباشرة)
+            </p>
+            
+            <!-- Clickable QR Code Container -->
+            <div id="qrcode-container" onclick="simulateQrScan()" title="اضغط لمحاكاة مسح العميل للباركود"></div>
+            
+            <p style="font-size: 0.8rem; color: var(--success); font-weight: 700; margin-bottom: 15px;">
+                <i class="fas fa-hand-pointer"></i> <span data-i18n="clickQrHint">تلميح: اضغط على مربع الـ QR أعلاه لفتح صفحة تتبع هذا الطلب فوراً</span>
+            </p>
+
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="closeModal('qr-modal')" data-i18n="doneBtn">تم</button>
+        </div>
+    </div>
+
+    <!-- Post-Receipt Review Flow Modal (Step 1: Google Maps -> Step 2: Barista Rating) -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-box">
+            <!-- Step 1: Google Maps -->
+            <div id="review-step-1">
+                <i class="fas fa-map-marked-alt" style="font-size: 3.5rem; color: #4285F4; margin-bottom: 15px;"></i>
+                <h2 style="color: var(--primary);" data-i18n="thankYouTitle">بالعافية عليك! 🤍</h2>
+                <p style="color: var(--text-muted); margin: 10px 0 20px;" data-i18n="googleReviewPrompt">
+                    شكراً لاختيارك سورة كافيه! تقييمك على قوقل ماب يفرق معنا كثير ويدعمنا للاستمرار.
+                </p>
+                <a href="https://maps.google.com/?q=sora+cafe+rabigh" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; background: #4285F4; margin-bottom: 10px;" onclick="proceedToStaffRating()">
+                    <i class="fab fa-google"></i> <span data-i18n="rateGoogleBtn">قيمنا الآن على قوقل ماب</span>
+                </a>
+                <button class="btn btn-outline" style="color: var(--text-muted); border: none; font-size: 0.85rem;" onclick="proceedToStaffRating()" data-i18n="skipToStaffRating">
+                    الانتقال لتقييم الباريستا ←
+                </button>
+            </div>
+
+            <!-- Step 2: Barista Rating -->
+            <div id="review-step-2" style="display: none;">
+                <i class="fas fa-user-tie" style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 10px;"></i>
+                <h2 style="color: var(--primary);" data-i18n="rateBaristaTitle">قيم خدمة الباريستا</h2>
+                <p style="color: var(--text-muted); margin-top: 5px;">
+                    <span data-i18n="baristaServedYou">قام بخدمتك:</span> <strong id="review-barista-name" style="color: var(--primary);">-</strong>
+                </p>
+                
+                <div class="stars" id="barista-stars">
+                    <i class="fas fa-star" data-val="1" onclick="selectStar(1)"></i>
+                    <i class="fas fa-star" data-val="2" onclick="selectStar(2)"></i>
+                    <i class="fas fa-star" data-val="3" onclick="selectStar(3)"></i>
+                    <i class="fas fa-star" data-val="4" onclick="selectStar(4)"></i>
+                    <i class="fas fa-star" data-val="5" onclick="selectStar(5)"></i>
+                </div>
+
+                <textarea id="barista-review-note" class="form-control" rows="2" placeholder="اكتب كلمة شكر أو ملاحظة للباريستا (اختياري)..." style="margin-bottom: 15px;"></textarea>
+
+                <button class="btn btn-success" style="width: 100%; justify-content: center; padding: 12px;" onclick="submitBaristaRating()">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="submitRatingBtn">إرسال التقييم</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Digital Menu Modal for Customer -->
+    <div class="modal-overlay" id="menu-modal">
+        <div class="modal-box" style="max-width: 550px;">
+            <h2 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-mug-hot"></i> <span data-i18n="soraMenuTitle">منيو سورة كافيه</span></h2>
+            <div id="customer-menu-list" style="max-height: 350px; overflow-y: auto; text-align: start;"></div>
+            <button class="btn btn-primary" style="margin-top: 15px; width: 100%; justify-content: center;" onclick="closeModal('menu-modal')" data-i18n="closeBtn">إغلاق</button>
+        </div>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">سورة كافيه (Sora Café) - رابغ | نظام إدارة الطلبات الذكي وولاء العملاء | تطوير مازن ناصر المولد © 2026</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- 1. TRANSLATIONS (AR / EN) ---
+        const i18n = {
+            ar: {
+                cafeName: "سورة كافيه | Sora Café",
+                cafeLocation: "رابغ - نظام البيجر الذكي والولاء",
+                customerScreen: "شاشة العميل",
+                staffAdminLogin: "دخول الموظفين / الإدارة",
+                logout: "تسجيل خروج",
+                enterOrderPlaceholder: "أدخل رقم الطلب لمتابعته (مثال: 101)...",
+                trackBtn: "تتبع",
+                welcomeCustomer: "أهلاً بك في سورة كافيه!",
+                scanInstruction: "امسح رمز الـ QR الخاص بطلبك أو أدخل رقم الطلب في الأعلى لمتابعة حالة التحضير والتنبيه الصوتي الفوري.",
+                locationBtn: "موقعنا في رابغ",
+                menuBtn: "المنيو الإلكتروني",
+                points: "نقطة",
+                preparedBy: "الباريستا:",
+                statusPreparing: "طلبك قيد التحضير...",
+                statusReady: "طلبك جاهز للاستلام الآن! 🎉",
+                statusCompleted: "تم استلام الطلب بنجاح ✅",
+                unmuteNote: "يرجى التأكد من رفع صوت الجوال لسماع تنبيه الجهوزية المستمر",
+                orderDetails: "تفاصيل الطلب:",
+                confirmReceiptBtn: "تم استلام الطلب (إيقاف الصوت)",
+                gameTitle: "تسلّى بجمع حبات القهوة أثناء انتظار طلبك!",
+                gameDesc: "اضغط على الشاشة لتحريك الكوب والتقاط حبات البن",
+                gameScore: "النتيجة:",
+                loyaltyProgram: "برنامج ولاء سورة كافيه",
+                loyaltyDesc: "أدخل رقم جوالك للاستعلام عن نقاطك أو تفعيل تجميع النقاط مع كل طلب!",
+                checkBtn: "استعلام",
+                staffPanelTitle: "لوحة الكاشير والباريستا",
+                newOrderTitle: "تسجيل طلب جديد + توليد QR",
+                selectBarista: "اسم الموظف / الباريستا المنفذ",
+                customerPhone: "رقم جوال العميل (اختياري لنقاط الولاء)",
+                selectProducts: "اختر المنتجات من المنيو:",
+                totalAmount: "الإجمالي:",
+                createOrderQrBtn: "إصدار الطلب وعرض باركود QR",
+                activeOrdersQueue: "الطلبات النشطة حالياً",
+                adminPanelTitle: "لوحة تحكم الإدارة الشاملة (Admin)",
+                ordersCount: "طلب",
+                tabOrders: "سجل الطلبات وأوقات الخدمة",
+                tabProducts: "إدارة المنيو والأسعار",
+                tabStaff: "إدارة الموظفين والباريستا",
+                tabComplaints: "الشكاوى والتواصل",
+                tabMontage: "المونتاج والعروض الترويجية",
+                colOrderNum: "رقم الطلب",
+                colItems: "الطلبات",
+                colBarista: "الموظف المنفذ",
+                colDuration: "الوقت المستهلك",
+                colStatus: "الحالة",
+                colRating: "التقييم",
+                colActions: "إجراءات",
+                addProductTitle: "إضافة / تعديل منتج في المنيو",
+                saveBtn: "حفظ المنتج",
+                cancelBtn: "إلغاء",
+                colProdAr: "الاسم بالعربي",
+                colProdEn: "الاسم بالإنجليزي",
+                colPrice: "السعر",
+                addStaffTitle: "إضافة / تعديل موظف",
+                saveStaffBtn: "حفظ الموظف",
+                colStaffName: "الاسم",
+                colStaffRole: "الدور الوظيفي",
+                colStaffPhone: "الجوال",
+                colStaffOrders: "الطلبات المنجزة",
+                addComplaintTitle: "تسجيل ملاحظة / شكوى عميل للمتابعة",
+                saveComplaintBtn: "حفظ السجل",
+                colCompCust: "العميل / الطلب",
+                colCompDetails: "الملاحظة",
+                montageTitle: "إدارة شاشات العرض والمونتاج الترويجي للكافيه",
+                saveMontageBtn: "إضافة للمونتاج",
+                loginModalTitle: "تسجيل الدخول للنظام",
+                loginHint: "الأدمن: admin / 1234  |  الموظف: use / 123",
+                usernameLabel: "اسم المستخدم",
+                passwordLabel: "كلمة المرور",
+                loginBtn: "دخول",
+                orderCreatedBadge: "تم إصدار الطلب بنجاح!",
+                orderNumLabel: "طلب رقم",
+                qrScanPrompt: "اطلب من العميل مسح الباركود بكاميرا الجوال (أو اضغط على الباركود لمعاينة صفحة العميل مباشرة)",
+                clickQrHint: "تلميح: اضغط على مربع الـ QR أعلاه لفتح صفحة تتبع هذا الطلب فوراً",
+                doneBtn: "تم",
+                thankYouTitle: "بالعافية عليك! 🤍",
+                googleReviewPrompt: "شكراً لاختيارك سورة كافيه! تقييمك على قوقل ماب يفرق معنا كثير ويدعمنا للاستمرار.",
+                rateGoogleBtn: "قيمنا الآن على قوقل ماب",
+                skipToStaffRating: "الانتقال لتقييم الباريستا ←",
+                rateBaristaTitle: "قيم خدمة الباريستا",
+                baristaServedYou: "قام بخدمتك:",
+                submitRatingBtn: "إرسال التقييم",
+                soraMenuTitle: "منيو سورة كافيه",
+                closeBtn: "إغلاق",
+                footerText: "سورة كافيه (Sora Café) - رابغ | نظام إدارة الطلبات الذكي وولاء العملاء © 2026"
+            },
+            en: {
+                cafeName: "Sora Café | سورة كافيه",
+                cafeLocation: "Rabigh - Smart Digital Pager & Loyalty",
+                customerScreen: "Customer View",
+                staffAdminLogin: "Staff / Admin Login",
+                logout: "Logout",
+                enterOrderPlaceholder: "Enter Order # to track (e.g., 101)...",
+                trackBtn: "Track",
+                welcomeCustomer: "Welcome to Sora Café!",
+                scanInstruction: "Scan your order's QR code or enter your order number above to track preparation status and get loud audio alerts.",
+                locationBtn: "Our Location (Rabigh)",
+                menuBtn: "Digital Menu",
+                points: "Pts",
+                preparedBy: "Barista:",
+                statusPreparing: "Preparing your order...",
+                statusReady: "Your Order is READY! 🎉",
+                statusCompleted: "Order Received ✅",
+                unmuteNote: "Please unmute your phone to hear the continuous ready alarm",
+                orderDetails: "Order Details:",
+                confirmReceiptBtn: "Order Received (Stop Alarm)",
+                gameTitle: "Catch Coffee Beans While Waiting!",
+                gameDesc: "Tap or move cursor on screen to catch coffee beans",
+                gameScore: "Score:",
+                loyaltyProgram: "Sora Café Loyalty Program",
+                loyaltyDesc: "Enter your mobile number to check points or earn points on every order!",
+                checkBtn: "Check",
+                staffPanelTitle: "Cashier & Barista Dashboard",
+                newOrderTitle: "New Order + Generate QR",
+                selectBarista: "Assigned Barista / Staff",
+                customerPhone: "Customer Phone (Optional for Loyalty)",
+                selectProducts: "Select Menu Items:",
+                totalAmount: "Total:",
+                createOrderQrBtn: "Create Order & Show QR Code",
+                activeOrdersQueue: "Active Orders Queue",
+                adminPanelTitle: "Admin Control Panel (Full CRUD)",
+                ordersCount: "Orders",
+                tabOrders: "Orders & Service Time",
+                tabProducts: "Menu & Pricing CRUD",
+                tabStaff: "Staff Management CRUD",
+                tabComplaints: "Complaints & Support",
+                tabMontage: "Montage & Promo Displays",
+                colOrderNum: "Order #",
+                colItems: "Items",
+                colBarista: "Barista",
+                colDuration: "Service Time",
+                colStatus: "Status",
+                colRating: "Rating",
+                colActions: "Actions",
+                addProductTitle: "Add / Edit Menu Product",
+                saveBtn: "Save Product",
+                cancelBtn: "Cancel",
+                colProdAr: "Arabic Name",
+                colProdEn: "English Name",
+                colPrice: "Price",
+                addStaffTitle: "Add / Edit Staff Member",
+                saveStaffBtn: "Save Staff",
+                colStaffName: "Name",
+                colStaffRole: "Role",
+                colStaffPhone: "Phone",
+                colStaffOrders: "Completed Orders",
+                addComplaintTitle: "Log Customer Complaint / Follow-up",
+                saveComplaintBtn: "Save Record",
+                colCompCust: "Customer / Order",
+                colCompDetails: "Details",
+                montageTitle: "Café Promo Montage & Screen Management",
+                saveMontageBtn: "Add Montage",
+                loginModalTitle: "System Login",
+                loginHint: "Admin: admin / 1234  |  Staff: use / 123",
+                usernameLabel: "Username",
+                passwordLabel: "Password",
+                loginBtn: "Login",
+                orderCreatedBadge: "Order Created Successfully!",
+                orderNumLabel: "Order #",
+                qrScanPrompt: "Ask customer to scan QR code (or click the QR code directly to preview customer page)",
+                clickQrHint: "Tip: Click the QR code above to open this order's live tracking page",
+                doneBtn: "Done",
+                thankYouTitle: "Enjoy Your Coffee! 🤍",
+                googleReviewPrompt: "Thank you for choosing Sora Café! Your Google Maps review means the world to us.",
+                rateGoogleBtn: "Rate Us on Google Maps",
+                skipToStaffRating: "Proceed to Barista Rating →",
+                rateBaristaTitle: "Rate Your Barista",
+                baristaServedYou: "Served by:",
+                submitRatingBtn: "Submit Rating",
+                soraMenuTitle: "Sora Café Menu",
+                closeBtn: "Close",
+                footerText: "Sora Café - Rabigh | Smart Order & Loyalty System © 2026"
+            }
+        };
+
+        let currentLang = 'ar';
+
+        // --- 2. INITIAL STATE & LOCALSTORAGE PERSISTENCE ---
+        const defaultProducts = [
+            { id: 1, nameAr: "قهوة اليوم", nameEn: "Coffee of the Day", price: 10 },
+            { id: 2, nameAr: "بودينق سورة", nameEn: "Sora Pudding", price: 16 },
+            { id: 3, nameAr: "فلات وايت", nameEn: "Flat White", price: 14 },
+            { id: 4, nameAr: "كركديه بارد", nameEn: "Iced Hibiscus", price: 15 },
+            { id: 5, nameAr: "حلا اليوم", nameEn: "Dessert of the Day", price: 18 },
+            { id: 6, nameAr: "سبانش لاتيه", nameEn: "Spanish Latte", price: 17 }
+        ];
+
+        const defaultStaff = [
+            { id: 1, name: "أحمد الحربي", role: "باريستا أول", phone: "966500000001" },
+            { id: 2, name: "سالم المولد", role: "كاشير وباريستا", phone: "966500000002" }
+        ];
+
+        const defaultOrders = [
+            {
+                id: 101,
+                items: [{ nameAr: "قهوة اليوم", nameEn: "Coffee of the Day", price: 10 }, { nameAr: "بودينق سورة", nameEn: "Sora Pudding", price: 16 }],
+                total: 26,
+                barista: "أحمد الحربي",
+                phone: "0551234567",
+                status: "preparing", // preparing, ready, completed
+                createdAt: Date.now() - 180000, // 3 mins ago
+                readyAt: null,
+                completedAt: null,
+                rating: 0
+            }
+        ];
+
+        const defaultComplaints = [
+            { id: 1, customer: "عميل #98", phone: "966546971546", text: "استفسار عن توفر حلا البودينق في الفترة المسائية", status: "تم التواصل ✅" }
+        ];
+
+        const defaultMontage = [
+            { id: 1, title: "عرض قهوة اليوم + بودينق", desc: "استمتع بقهوة اليوم مع بودينق سورة بسعر 24 ريال فقط!", duration: "15 ثانية" }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('sora_products')) || defaultProducts;
+        let staffList = JSON.parse(localStorage.getItem('sora_staff')) || defaultStaff;
+        let orders = JSON.parse(localStorage.getItem('sora_orders')) || defaultOrders;
+        let complaints = JSON.parse(localStorage.getItem('sora_complaints')) || defaultComplaints;
+        let montageList = JSON.parse(localStorage.getItem('sora_montage')) || defaultMontage;
+        let loyaltyDB = JSON.parse(localStorage.getItem('sora_loyalty')) || { "0551234567": 50 };
+
+        let selectedProductIds = [];
+        let activeTrackedOrderId = null;
+        let lastCreatedOrderId = null;
+        let currentUserRole = null; // 'admin' or 'staff'
+        let selectedStarRating = 5;
+
+        function saveData() {
+            localStorage.setItem('sora_products', JSON.stringify(products));
+            localStorage.setItem('sora_staff', JSON.stringify(staffList));
+            localStorage.setItem('sora_orders', JSON.stringify(orders));
+            localStorage.setItem('sora_complaints', JSON.stringify(complaints));
+            localStorage.setItem('sora_montage', JSON.stringify(montageList));
+            localStorage.setItem('sora_loyalty', JSON.stringify(loyaltyDB));
+        }
+
+        // --- 3. CONTINUOUS LOUD ALARM SOUND (WEB AUDIO API) ---
+        let audioCtx = null;
+        let alarmInterval = null;
+
+        function startContinuousAlarm() {
+            if (alarmInterval) return; // Already ringing
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const playBeepSequence = () => {
+                    const now = audioCtx.currentTime;
+                    [880, 1100, 1320].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+                        gain.gain.setValueAtTime(0.4, now + idx * 0.15); // Loud volume
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.15 + 0.14);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.15);
+                        osc.stop(now + idx * 0.15 + 0.14);
+                    });
+                };
+
+                playBeepSequence();
+                alarmInterval = setInterval(playBeepSequence, 1200);
+            } catch (e) {
+                console.log("Audio autoplay waiting for user interaction");
+            }
+        }
+
+        function stopContinuousAlarm() {
+            if (alarmInterval) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+        }
+
+        // --- 4. URL PARAMETER CHECK (DIRECT QR SCAN LANDING) ---
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderParam = urlParams.get('order');
+            if (orderParam) {
+                trackOrder(parseInt(orderParam));
+            }
+        }
+
+        // --- 5. LANGUAGE SWITCHING ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            document.getElementById('lang-btn').querySelector('span').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+            });
+
+            renderAll();
+        }
+
+        // --- 6. NAVIGATION & AUTHENTICATION ---
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            renderAll();
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-modal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            const errEl = document.getElementById('login-error');
+
+            if (user === 'admin' && pass === '1234') {
+                currentUserRole = 'admin';
+                closeModal('login-modal');
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-flex';
+                switchView('admin');
+            } else if (user === 'use' && pass === '123') {
+                currentUserRole = 'staff';
+                closeModal('login-modal');
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-flex';
+                switchView('staff');
+            } else {
+                errEl.textContent = currentLang === 'ar' ? 'بيانات الدخول غير صحيحة!' : 'Invalid credentials!';
+                errEl.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            currentUserRole = null;
+            document.getElementById('nav-login').style.display = 'inline-flex';
+            document.getElementById('nav-logout').style.display = 'none';
+            switchView('customer');
+        }
+
+        // --- 7. CUSTOMER TRACKING & LOYALTY ---
+        function loadOrderByInput() {
+            const val = parseInt(document.getElementById('manual-order-input').value);
+            if (val) trackOrder(val);
+        }
+
+        function trackOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) {
+                alert(currentLang === 'ar' ? 'رقم الطلب غير موجود!' : 'Order not found!');
+                return;
+            }
+            activeTrackedOrderId = orderId;
+            switchView('customer');
+            renderCustomerView();
+        }
+
+        function renderCustomerView() {
+            const noOrderEl = document.getElementById('no-order-state');
+            const activeOrderEl = document.getElementById('active-order-state');
+
+            if (!activeTrackedOrderId) {
+                noOrderEl.style.display = 'block';
+                activeOrderEl.style.display = 'none';
+                stopContinuousAlarm();
+                return;
+            }
+
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (!order) return;
+
+            noOrderEl.style.display = 'none';
+            activeOrderEl.style.display = 'block';
+
+            const ledEl = document.getElementById('cust-led-number');
+            const badgeEl = document.getElementById('cust-status-badge');
+            const confirmBtn = document.getElementById('btn-confirm-receipt');
+
+            ledEl.textContent = '#' + order.id;
+            document.getElementById('cust-barista').textContent = order.barista;
+
+            const itemsStr = order.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(' + ');
+            document.getElementById('cust-items-list').textContent = itemsStr + ` (${order.total} ${currentLang === 'ar' ? 'ر.س' : 'SAR'})`;
+
+            // Loyalty points
+            const pts = order.phone && loyaltyDB[order.phone] ? loyaltyDB[order.phone] : 0;
+            document.getElementById('cust-points').textContent = pts;
+
+            // Status logic
+            if (order.status === 'preparing') {
+                ledEl.classList.remove('ready-glow');
+                badgeEl.className = 'status-badge status-preparing';
+                badgeEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${i18n[currentLang].statusPreparing}`;
+                confirmBtn.style.display = 'none';
+                stopContinuousAlarm();
+            } else if (order.status === 'ready') {
+                ledEl.classList.add('ready-glow');
+                badgeEl.className = 'status-badge status-ready';
+                badgeEl.innerHTML = `<i class="fas fa-bell"></i> ${i18n[currentLang].statusReady}`;
+                confirmBtn.style.display = 'inline-flex';
+                startContinuousAlarm();
+            } else {
+                ledEl.classList.remove('ready-glow');
+                badgeEl.className = 'status-badge status-completed';
+                badgeEl.innerHTML = `<i class="fas fa-check-circle"></i> ${i18n[currentLang].statusCompleted}`;
+                confirmBtn.style.display = 'none';
+                stopContinuousAlarm();
+            }
+        }
+
+        function confirmOrderReceipt() {
+            stopContinuousAlarm();
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (order) {
+                order.status = 'completed';
+                order.completedAt = Date.now();
+                saveData();
+                renderAll();
+
+                // Open Post-Receipt Review Flow (Google Maps -> Barista)
+                document.getElementById('review-step-1').style.display = 'block';
+                document.getElementById('review-step-2').style.display = 'none';
+                document.getElementById('review-barista-name').textContent = order.barista;
+                document.getElementById('review-modal').classList.add('active');
+            }
+        }
+
+        function proceedToStaffRating() {
+            document.getElementById('review-step-1').style.display = 'none';
+            document.getElementById('review-step-2').style.display = 'block';
+            selectStar(5);
+        }
+
+        function selectStar(val) {
+            selectedStarRating = val;
+            document.querySelectorAll('#barista-stars i').forEach(star => {
+                const sVal = parseInt(star.getAttribute('data-val'));
+                star.classList.toggle('active', sVal <= val);
+            });
+        }
+
+        function submitBaristaRating() {
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (order) {
+                order.rating = selectedStarRating;
+                saveData();
+                renderAll();
+            }
+            closeModal('review-modal');
+            alert(currentLang === 'ar' ? 'شكراً لتقييمك! نتمنى لك يوماً سعيداً ☕' : 'Thank you for your feedback! ☕');
+        }
+
+        function checkLoyaltyPoints() {
+            const phone = document.getElementById('loyalty-phone-check').value.trim();
+            const resEl = document.getElementById('loyalty-result');
+            if (!phone) return;
+            if (!loyaltyDB[phone]) loyaltyDB[phone] = 10; // Welcome bonus
+            saveData();
+            resEl.textContent = currentLang === 'ar' 
+                ? `رصيدك الحالي: ${loyaltyDB[phone]} نقطة ولاء ✨` 
+                : `Current Balance: ${loyaltyDB[phone]} Loyalty Points ✨`;
+        }
+
+        function showMenuModal() {
+            const list = document.getElementById('customer-menu-list');
+            list.innerHTML = products.map(p => `
+                <div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #EEE;">
+                    <strong>${currentLang === 'ar' ? p.nameAr : p.nameEn}</strong>
+                    <span style="color:var(--primary); font-weight:800;">${p.price} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}</span>
+                </div>
+            `).join('');
+            document.getElementById('menu-modal').classList.add('active');
+        }
+
+        // --- 8. STAFF OPERATIONS & QR GENERATION ---
+        function toggleProductSelection(id) {
+            const idx = selectedProductIds.indexOf(id);
+            if (idx > -1) selectedProductIds.splice(idx, 1);
+            else selectedProductIds.push(id);
+            renderStaffView();
+        }
+
+        function createNewOrder() {
+            if (selectedProductIds.length === 0) {
+                alert(currentLang === 'ar' ? 'يرجى اختيار منتج واحد على الأقل!' : 'Please select at least one product!');
+                return;
+            }
+
+            const barista = document.getElementById('staff-select-barista').value;
+            const phone = document.getElementById('order-customer-phone').value.trim();
+            const chosenItems = selectedProductIds.map(id => products.find(p => p.id === id));
+            const total = chosenItems.reduce((sum, item) => sum + Number(item.price), 0);
+
+            const nextId = orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 101;
+
+            const newOrder = {
+                id: nextId,
+                items: chosenItems,
+                total: total,
+                barista: barista,
+                phone: phone,
+                status: 'preparing',
+                createdAt: Date.now(),
+                readyAt: null,
+                completedAt: null,
+                rating: 0
+            };
+
+            // Add Loyalty Points (1 point per SAR)
+            if (phone) {
+                loyaltyDB[phone] = (loyaltyDB[phone] || 0) + total;
+            }
+
+            orders.unshift(newOrder);
+            selectedProductIds = [];
+            document.getElementById('order-customer-phone').value = '';
+            saveData();
+            renderAll();
+
+            // Show Unique QR Code for this Order
+            showOrderQrModal(nextId);
+        }
+
+        function showOrderQrModal(orderId) {
+            lastCreatedOrderId = orderId;
+            document.getElementById('modal-qr-order-num').textContent = '#' + orderId;
+            const qrContainer = document.getElementById('qrcode-container');
+            qrContainer.innerHTML = '';
+
+            // Build unique URL with ?order=orderId
+            const baseUrl = window.location.href.split('?')[0];
+            const trackingUrl = `${baseUrl}?order=${orderId}`;
+
+            new QRCode(qrContainer, {
+                text: trackingUrl,
+                width: 180,
+                height: 180,
+                colorDark: "#4A2C18",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            document.getElementById('qr-modal').classList.add('active');
+        }
+
+        function simulateQrScan() {
+            closeModal('qr-modal');
+            if (lastCreatedOrderId) {
+                trackOrder(lastCreatedOrderId);
+            }
+        }
+
+        function markOrderReady(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'ready';
+                order.readyAt = Date.now();
+                saveData();
+                renderAll();
+            }
+        }
+
+        function renderStaffView() {
+            // Populate Baristas Dropdown
+            const baristaSelect = document.getElementById('staff-select-barista');
+            baristaSelect.innerHTML = staffList.map(s => `<option value="${s.name}">${s.name} (${s.role})</option>`).join('');
+
+            // Render Menu Grid
+            const menuGrid = document.getElementById('staff-menu-grid');
+            menuGrid.innerHTML = products.map(p => {
+                const isSelected = selectedProductIds.includes(p.id);
+                return `
+                    <div class="menu-item-btn ${isSelected ? 'selected' : ''}" onclick="toggleProductSelection(${p.id})">
+                        <div style="font-weight:800; color:var(--primary);">${currentLang === 'ar' ? p.nameAr : p.nameEn}</div>
+                        <div style="font-size:0.85rem; color:var(--success); font-weight:700;">${p.price} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Total Price
+            const total = selectedProductIds.reduce((sum, id) => {
+                const p = products.find(item => item.id === id);
+                return sum + (p ? Number(p.price) : 0);
+            }, 0);
+            document.getElementById('order-total-price').textContent = `${total} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}`;
+
+            // Render Active Orders
+            const queueEl = document.getElementById('staff-orders-list');
+            const activeOrders = orders.filter(o => o.status !== 'completed');
+            queueEl.innerHTML = activeOrders.length === 0 
+                ? `<p style="color:var(--text-muted); text-align:center;">${currentLang === 'ar' ? 'لا توجد طلبات نشطة حالياً' : 'No active orders'}</p>`
+                : activeOrders.map(o => `
+                    <div style="background:var(--bg-main); padding:15px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; border-right: 4px solid ${o.status === 'ready' ? 'var(--success)' : 'var(--warning)'};">
+                        <div>
+                            <strong style="font-size:1.1rem; color:var(--primary);">#${o.id}</strong> - <span>${o.barista}</span>
+                            <div style="font-size:0.85rem; color:var(--text-muted);">${o.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(', ')}</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-outline" style="color:var(--primary); border-color:var(--primary);" onclick="showOrderQrModal(${o.id})" title="عرض QR">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                            ${o.status === 'preparing' ? `
+                                <button class="btn btn-success" onclick="markOrderReady(${o.id})">
+                                    <i class="fas fa-bell"></i> ${currentLang === 'ar' ? 'جاهز (رنين)' : 'Ready (Ring)'}
+                                </button>
+                            ` : `<span class="badge" style="color:var(--success); font-weight:800;">${currentLang === 'ar' ? 'يرن الآن 🔔' : 'Ringing 🔔'}</span>`}
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // --- 9. ADMIN FULL CRUD OPERATIONS ---
+        function switchAdminTab(tabName, btn) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('admin-tab-' + tabName).style.display = 'block';
+            btn.classList.add('active');
+        }
+
+        function formatDuration(ms) {
+            if (!ms || ms < 0) return currentLang === 'ar' ? 'قيد التنفيذ...' : 'In progress...';
+            const totalSec = Math.floor(ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return currentLang === 'ar' ? `${mins} د و ${secs} ث` : `${mins}m ${secs}s`;
+        }
+
+        // Orders CRUD (Edit Status / Delete)
+        function toggleOrderStatusAdmin(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            if (order.status === 'preparing') {
+                order.status = 'ready';
+                order.readyAt = Date.now();
+            } else if (order.status === 'ready') {
+                order.status = 'completed';
+                order.completedAt = Date.now();
+            } else {
+                order.status = 'preparing';
+            }
+            saveData();
+            renderAll();
+        }
+
+        function deleteOrderAdmin(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            saveData();
+            renderAll();
+        }
+
+        // Products CRUD (Add, Edit, Delete)
+        function saveProduct() {
+            const id = document.getElementById('edit-product-id').value;
+            const nameAr = document.getElementById('prod-name-ar').value.trim();
+            const nameEn = document.getElementById('prod-name-en').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+
+            if (!nameAr || !nameEn || isNaN(price)) return;
+
+            if (id) {
+                const prod = products.find(p => p.id == id);
+                if (prod) { prod.nameAr = nameAr; prod.nameEn = nameEn; prod.price = price; }
+            } else {
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({ id: newId, nameAr, nameEn, price });
+            }
+            resetProductForm();
+            saveData();
+            renderAll();
+        }
+
+        function editProduct(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            document.getElementById('edit-product-id').value = prod.id;
+            document.getElementById('prod-name-ar').value = prod.nameAr;
+            document.getElementById('prod-name-en').value = prod.nameEn;
+            document.getElementById('prod-price').value = prod.price;
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function resetProductForm() {
+            document.getElementById('edit-product-id').value = '';
+            document.getElementById('prod-name-ar').value = '';
+            document.getElementById('prod-name-en').value = '';
+            document.getElementById('prod-price').value = '';
+        }
+
+        // Staff CRUD (Add, Edit, Delete)
+        function saveStaff() {
+            const id = document.getElementById('edit-staff-id').value;
+            const name = document.getElementById('staff-name').value.trim();
+            const role = document.getElementById('staff-role').value.trim();
+            const phone = document.getElementById('staff-phone').value.trim();
+
+            if (!name || !role) return;
+
+            if (id) {
+                const st = staffList.find(s => s.id == id);
+                if (st) { st.name = name; st.role = role; st.phone = phone; }
+            } else {
+                const newId = staffList.length > 0 ? Math.max(...staffList.map(s => s.id)) + 1 : 1;
+                staffList.push({ id: newId, name, role, phone });
+            }
+            resetStaffForm();
+            saveData();
+            renderAll();
+        }
+
+        function editStaff(id) {
+            const st = staffList.find(s => s.id === id);
+            if (!st) return;
+            document.getElementById('edit-staff-id').value = st.id;
+            document.getElementById('staff-name').value = st.name;
+            document.getElementById('staff-role').value = st.role;
+            document.getElementById('staff-phone').value = st.phone;
+        }
+
+        function deleteStaff(id) {
+            staffList = staffList.filter(s => s.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function resetStaffForm() {
+            document.getElementById('edit-staff-id').value = '';
+            document.getElementById('staff-name').value = '';
+            document.getElementById('staff-role').value = '';
+            document.getElementById('staff-phone').value = '';
+        }
+
+        // Complaints CRUD
+        function saveComplaint() {
+            const customer = document.getElementById('comp-customer').value.trim();
+            const phone = document.getElementById('comp-phone').value.trim();
+            const text = document.getElementById('comp-text').value.trim();
+            if (!customer || !text) return;
+
+            const newId = complaints.length > 0 ? Math.max(...complaints.map(c => c.id)) + 1 : 1;
+            complaints.unshift({ id: newId, customer, phone, text, status: 'قيد المتابعة ⏳' });
+
+            document.getElementById('comp-customer').value = '';
+            document.getElementById('comp-phone').value = '';
+            document.getElementById('comp-text').value = '';
+            saveData();
+            renderAll();
+        }
+
+        function toggleComplaintStatus(id) {
+            const c = complaints.find(item => item.id === id);
+            if (c) {
+                c.status = c.status.includes('تم') ? 'قيد المتابعة ⏳' : 'تم التواصل ✅';
+                saveData();
+                renderAll();
+            }
+        }
+
+        function deleteComplaint(id) {
+            complaints = complaints.filter(c => c.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        // Montage CRUD
+        function saveMontage() {
+            const id = document.getElementById('edit-montage-id').value;
+            const title = document.getElementById('montage-title').value.trim();
+            const desc = document.getElementById('montage-desc').value.trim();
+            const duration = document.getElementById('montage-duration').value.trim();
+            if (!title) return;
+
+            if (id) {
+                const m = montageList.find(item => item.id == id);
+                if (m) { m.title = title; m.desc = desc; m.duration = duration; }
+            } else {
+                const newId = montageList.length > 0 ? Math.max(...montageList.map(m => m.id)) + 1 : 1;
+                montageList.push({ id: newId, title, desc, duration });
+            }
+
+            document.getElementById('edit-montage-id').value = '';
+            document.getElementById('montage-title').value = '';
+            document.getElementById('montage-desc').value = '';
+            document.getElementById('montage-duration').value = '';
+            saveData();
+            renderAll();
+        }
+
+        function editMontage(id) {
+            const m = montageList.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('edit-montage-id').value = m.id;
+            document.getElementById('montage-title').value = m.title;
+            document.getElementById('montage-desc').value = m.desc;
+            document.getElementById('montage-duration').value = m.duration;
+        }
+
+        function deleteMontage(id) {
+            montageList = montageList.filter(m => m.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function renderAdminView() {
+            document.getElementById('admin-total-orders').textContent = orders.length;
+
+            // 1. Orders Table
+            document.getElementById('admin-orders-tbody').innerHTML = orders.map(o => {
+                const endTime = o.completedAt || o.readyAt || Date.now();
+                const duration = formatDuration(endTime - o.createdAt);
+                return `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${o.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(', ')}</td>
+                        <td>${o.barista}</td>
+                        <td><span style="color:var(--primary); font-weight:700;">${duration}</span></td>
+                        <td>${o.status}</td>
+                        <td>${o.rating > 0 ? '⭐'.repeat(o.rating) : '-'}</td>
+                        <td>
+                            <button class="btn btn-warning" style="padding:5px 10px;" onclick="toggleOrderStatusAdmin(${o.id})" title="تغيير الحالة"><i class="fas fa-sync-alt"></i></button>
+                            <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteOrderAdmin(${o.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Products Table
+            document.getElementById('admin-products-tbody').innerHTML = products.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.nameAr}</td>
+                    <td>${p.nameEn}</td>
+                    <td><strong>${p.price} ر.س</strong></td>
+                    <td>
+                        <button class="btn btn-warning" style="padding:5px 10px;" onclick="editProduct(${p.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteProduct(${p.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 3. Staff Table
+            document.getElementById('admin-staff-tbody').innerHTML = staffList.map(s => {
+                const count = orders.filter(o => o.barista === s.name).length;
+                return `
+                    <tr>
+                        <td><strong>${s.name}</strong></td>
+                        <td>${s.role}</td>
+                        <td>${s.phone || '-'}</td>
+                        <td><span class="loyalty-pill">${count}</span></td>
+                        <td>
+                            <button class="btn btn-warning" style="padding:5px 10px;" onclick="editStaff(${s.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteStaff(${s.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 4. Complaints Table
+            document.getElementById('admin-complaints-tbody').innerHTML = complaints.map(c => `
+                <tr>
+                    <td><strong>${c.customer}</strong><br><small>${c.phone}</small></td>
+                    <td>${c.text}</td>
+                    <td>${c.status}</td>
+                    <td>
+                        <a href="https://wa.me/${c.phone}" target="_blank" class="btn btn-success" style="padding:5px 10px;" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+                        <button class="btn btn-warning" style="padding:5px 10px;" onclick="toggleComplaintStatus(${c.id})"><i class="fas fa-check"></i></button>
+                        <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteComplaint(${c.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 5. Montage Cards
+            document.getElementById('admin-montage-list').innerHTML = montageList.map(m => `
+                <div style="background:var(--bg-main); padding:15px; border-radius:12px; border:1px solid var(--secondary);">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4 style="color:var(--primary);"><i class="fas fa-play-circle"></i> ${m.title}</h4>
+                        <span style="font-size:0.8rem; background:var(--secondary); padding:2px 8px; border-radius:6px;">${m.duration}</span>
+                    </div>
+                    <p style="margin:10px 0; font-size:0.9rem;">${m.desc}</p>
+                    <button class="btn btn-warning" style="padding:5px 10px;" onclick="editMontage(${m.id})"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteMontage(${m.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // --- 10. MINI-GAME FOR WAITING CUSTOMERS ---
+        function initCoffeeGame() {
+            const canvas = document.getElementById('coffee-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let cupX = 130;
+            let beanX = Math.random() * 260;
+            let beanY = 0;
+            let score = 0;
+
+            canvas.addEventListener('mousemove', e => {
+                const rect = canvas.getBoundingClientRect();
+                cupX = e.clientX - rect.left - 20;
+            });
+
+            canvas.addEventListener('touchmove', e => {
+                const rect = canvas.getBoundingClientRect();
+                cupX = e.touches[0].clientX - rect.left - 20;
+            });
+
+            setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // Draw Cup
+                ctx.fillStyle = '#D4A373';
+                ctx.fillRect(cupX, 130, 45, 25);
+                // Draw Coffee Bean
+                ctx.fillStyle = '#FF9F1C';
+                ctx.beginPath();
+                ctx.arc(beanX, beanY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                beanY += 3;
+                if (beanY > 125 && beanX > cupX - 10 && beanX < cupX + 55) {
+                    score += 10;
+                    document.getElementById('game-score-val').textContent = score;
+                    beanY = 0;
+                    beanX = Math.random() * 260 + 20;
+                } else if (beanY > 160) {
+                    beanY = 0;
+                    beanX = Math.random() * 260 + 20;
+                }
+            }, 30);
+        }
+
+        // --- MASTER RENDER & SYNC ---
+        function renderAll() {
+            renderCustomerView();
+            renderStaffView();
+            renderAdminView();
+        }
+
+        // Sync across tabs if opened in multiple windows (e.g., Cashier tab + Customer QR tab)
+        window.addEventListener('storage', () => {
+            products = JSON.parse(localStorage.getItem('sora_products')) || defaultProducts;
+            staffList = JSON.parse(localStorage.getItem('sora_staff')) || defaultStaff;
+            orders = JSON.parse(localStorage.getItem('sora_orders')) || defaultOrders;
+            complaints = JSON.parse(localStorage.getItem('sora_complaints')) || defaultComplaints;
+            montageList = JSON.<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سورة كافيه | Sora Café - نظام الطلبات والبيجر الذكي</title>
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts: Tajawal & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4A2C18;
+            --primary-light: #6F4326;
+            --secondary: #D4A373;
+            --accent: #E69A45;
+            --bg-main: #FAF6F0;
+            --bg-card: #FFFFFF;
+            --text-main: #2C1A10;
+            --text-muted: #786356;
+            --success: #2E7D32;
+            --warning: #ED6C02;
+            --danger: #D32F2F;
+            --border-radius: 16px;
+            --shadow: 0 10px 30px rgba(74, 44, 24, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        body[dir="ltr"] * {
+            font-family: 'Poppins', 'Tajawal', sans-serif;
+        }
+
+        /* Navbar */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .brand-text h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+        }
+
+        .btn-gold {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .btn-outline {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 25px 5%;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Panels */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid rgba(212, 163, 115, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--bg-main);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Customer Tracker Specific */
+        .pager-box {
+            text-align: center;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .led-display {
+            background: #1A120B;
+            color: #FF9F1C;
+            font-family: 'Courier New', monospace;
+            font-size: 4.5rem;
+            font-weight: 900;
+            padding: 20px;
+            border-radius: 20px;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(255, 159, 28, 0.7);
+            border: 4px solid #3C2A21;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .led-display.ready-glow {
+            color: #00FF66;
+            text-shadow: 0 0 25px rgba(0, 255, 102, 0.9);
+            border-color: #00FF66;
+            animation: pulseAlarm 1s infinite;
+        }
+
+        @keyframes pulseAlarm {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 102, 0.7); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px 10px rgba(0, 255, 102, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 102, 0); }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .status-preparing { background: #FFF3E0; color: #E65100; }
+        .status-ready { background: #E8F5E9; color: #1B5E20; animation: bounce 1s infinite; }
+        .status-completed { background: #ECEFF1; color: #37474F; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: start;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #E6DCD3;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background: #FFFDFB;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        /* Menu Selection Grid for Staff */
+        .menu-item-btn {
+            background: var(--bg-main);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-item-btn:hover {
+            border-color: var(--secondary);
+            background: white;
+        }
+
+        .menu-item-btn.selected {
+            border-color: var(--primary);
+            background: #F3E5D8;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: start;
+            border-bottom: 1px solid #EEE6DF;
+        }
+
+        th {
+            background: var(--bg-main);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+            padding: 15px;
+            background: white;
+            border: 3px dashed var(--secondary);
+            border-radius: 16px;
+            width: fit-content;
+            cursor: pointer;
+        }
+
+        /* Admin Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #E6DCD3;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Star Rating */
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2rem;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .stars i {
+            color: #DDD;
+            transition: color 0.2s;
+        }
+
+        .stars i.active {
+            color: #FFB400;
+        }
+
+        /* Mini Game Canvas */
+        #game-area {
+            background: #2C1A10;
+            border-radius: 14px;
+            padding: 15px;
+            color: white;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #coffee-canvas {
+            background: #3E2723;
+            border-radius: 10px;
+            display: block;
+            margin: 10px auto;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .loyalty-pill {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            color: #2C1A10;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid #E6DCD3;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body dir="rtl">
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo"><i class="fas fa-mug-hot"></i></div>
+            <div class="brand-text">
+                <h1 data-i18n="cafeName">سورة كافيه | Sora Café</h1>
+                <span data-i18n="cafeLocation">رابغ - نظام البيجر الذكي والولاء</span>
+            </div>
+        </div>
+        <div class="nav-controls">
+            <button class="btn btn-outline" onclick="toggleLanguage()" id="lang-btn">
+                <i class="fas fa-globe"></i> <span>English</span>
+            </button>
+            <button class="btn btn-gold" onclick="switchView('customer')" id="nav-customer">
+                <i class="fas fa-bell"></i> <span data-i18n="customerScreen">شاشة العميل</span>
+            </button>
+            <button class="btn btn-outline" onclick="openLoginModal()" id="nav-login">
+                <i class="fas fa-user-lock"></i> <span data-i18n="staffAdminLogin">دخول الموظفين / الإدارة</span>
+            </button>
+            <button class="btn btn-danger" onclick="logout()" id="nav-logout" style="display: none;">
+                <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">تسجيل خروج</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= 1. CUSTOMER VIEW (NO LOGIN REQUIRED) ================= -->
+        <section id="view-customer" class="view-section active">
+            <div class="pager-box">
+                <!-- Quick Order Lookup Bar (in case customer wants to type order number manually or came via QR) -->
+                <div class="card" style="padding: 15px; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="manual-order-input" class="form-control" placeholder="أدخل رقم الطلب لمتابعته (مثال: 101)..." data-i18n-placeholder="enterOrderPlaceholder">
+                        <button class="btn btn-primary" onclick="loadOrderByInput()">
+                            <i class="fas fa-search"></i> <span data-i18n="trackBtn">تتبع</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Order Card -->
+                <div class="card" id="customer-order-card">
+                    <div id="no-order-state">
+                        <i class="fas fa-qrcode" style="font-size: 4rem; color: var(--secondary); margin-bottom: 15px;"></i>
+                        <h2 data-i18n="welcomeCustomer">أهلاً بك في سورة كافيه!</h2>
+                        <p style="color: var(--text-muted); margin: 10px 0 20px;" data-i18n="scanInstruction">
+                            امسح رمز الـ QR الخاص بطلبك أو أدخل رقم الطلب في الأعلى لمتابعة حالة التحضير والتنبيه الصوتي الفوري.
+                        </p>
+                        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                            <a href="https://maps.google.com/?q=sora+cafe+rabigh" target="_blank" class="btn btn-outline" style="color: var(--primary); border-color: var(--primary);">
+                                <i class="fas fa-map-marker-alt"></i> <span data-i18n="locationBtn">موقعنا في رابغ</span>
+                            </a>
+                            <button class="btn btn-gold" onclick="showMenuModal()">
+                                <i class="fas fa-book-open"></i> <span data-i18n="menuBtn">المنيو الإلكتروني</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="active-order-state" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="loyalty-pill" id="cust-loyalty-badge">
+                                <i class="fas fa-star"></i> <span id="cust-points">0</span> <span data-i18n="points">نقطة</span>
+                            </span>
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">
+                                <i class="fas fa-user-tie"></i> <span data-i18n="preparedBy">الباريستا:</span> <strong id="cust-barista">-</strong>
+                            </span>
+                        </div>
+
+                        <div class="led-display" id="cust-led-number">#101</div>
+
+                        <div id="cust-status-badge" class="status-badge status-preparing">
+                            <i class="fas fa-spinner fa-spin"></i> <span data-i18n="statusPreparing">طلبك قيد التحضير...</span>
+                        </div>
+
+                        <p id="cust-sound-note" style="font-size: 0.85rem; color: var(--warning); font-weight: 700; margin-bottom: 15px;">
+                            <i class="fas fa-volume-up"></i> <span data-i18n="unmuteNote">يرجى التأكد من رفع صوت الجوال لسماع تنبيه الجهوزية</span>
+                        </p>
+
+                        <!-- Order Items Summary -->
+                        <div style="background: var(--bg-main); padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: start;">
+                            <strong style="color: var(--primary); font-size: 0.9rem;" data-i18n="orderDetails">تفاصيل الطلب:</strong>
+                            <p id="cust-items-list" style="margin-top: 5px; font-weight: 600;"></p>
+                            <small style="color: var(--text-muted);" id="cust-time-info"></small>
+                        </div>
+
+                        <!-- Confirm Receipt Button (Only shows when READY) -->
+                        <button id="btn-confirm-receipt" class="btn btn-success" style="width: 100%; justify-content: center; padding: 15px; font-size: 1.2rem; display: none;" onclick="confirmOrderReceipt()">
+                            <i class="fas fa-check-circle"></i> <span data-i18n="confirmReceiptBtn">تم استلام الطلب (إيقاف الصوت)</span>
+                        </button>
+
+                        <!-- Interactive Mini-Game while waiting -->
+                        <div id="game-area">
+                            <h4 style="color: var(--secondary);"><i class="fas fa-gamepad"></i> <span data-i18n="gameTitle">تسلّى بجمع حبات القهوة أثناء انتظار طلبك!</span></h4>
+                            <p style="font-size: 0.8rem; opacity: 0.8;" data-i18n="gameDesc">اضغط على الكوب أو حركه لالتقاط حبات البن (+10 نقاط ترفيهية)</p>
+                            <canvas id="coffee-canvas" width="300" height="160"></canvas>
+                            <div><span data-i18n="gameScore">النتيجة:</span> <strong id="game-score-val">0</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loyalty Registration Box -->
+                <div class="card">
+                    <h3 class="card-title" style="justify-content: center;"><i class="fas fa-gift"></i> <span data-i18n="loyaltyProgram">برنامج ولاء سورة كافيه</span></h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;" data-i18n="loyaltyDesc">
+                        أدخل رقم جوالك للاستعلام عن نقاطك أو تفعيل تجميع النقاط مع كل طلب!
+                    </p>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="tel" id="loyalty-phone-check" class="form-control" placeholder="05XXXXXXXX">
+                        <button class="btn btn-primary" onclick="checkLoyaltyPoints()" data-i18n="checkBtn">استعلام</button>
+                    </div>
+                    <div id="loyalty-result" style="margin-top: 10px; font-weight: 700; color: var(--success);"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. STAFF / BARISTA VIEW ================= -->
+        <section id="view-staff" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-cash-register"></i> <span data-i18n="staffPanelTitle">لوحة الكاشير والباريستا</span></h2>
+                    <span class="badge" style="background: var(--bg-main); padding: 6px 12px; border-radius: 8px; font-weight: 700;">
+                        <i class="fas fa-user-check"></i> <span id="logged-staff-name">الموظف</span>
+                    </span>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Create New Order -->
+                    <div style="background: var(--bg-main); padding: 20px; border-radius: 14px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);"><i class="fas fa-plus-circle"></i> <span data-i18n="newOrderTitle">تسجيل طلب جديد + توليد QR</span></h3>
+                        
+                        <div class="form-group">
+                            <label data-i18n="selectBarista">اسم الموظف / الباريستا المنفذ</label>
+                            <select id="staff-select-barista" class="form-control"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label data-i18n="customerPhone">رقم جوال العميل (اختياري لنقاط الولاء)</label>
+                            <input type="tel" id="order-customer-phone" class="form-control" placeholder="05XXXXXXXX">
+                        </div>
+
+                        <div class="form-group">
+                            <label data-i18n="selectProducts">اختر المنتجات من المنيو:</label>
+                            <div id="staff-menu-grid" class="grid-3" style="max-height: 220px; overflow-y: auto; padding: 5px;"></div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0; font-weight: 800; font-size: 1.1rem;">
+                            <span data-i18n="totalAmount">الإجمالي:</span>
+                            <span id="order-total-price" style="color: var(--success);">0 ر.س</span>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1.05rem;" onclick="createNewOrder()">
+                            <i class="fas fa-qrcode"></i> <span data-i18n="createOrderQrBtn">إصدار الطلب وعرض باركود QR</span>
+                        </button>
+                    </div>
+
+                    <!-- Active Orders Queue -->
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: var(--primary);"><i class="fas fa-tasks"></i> <span data-i18n="activeOrdersQueue">الطلبات النشطة حالياً</span></h3>
+                        <div id="staff-orders-list" style="display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. ADMIN VIEW (FULL CRUD) ================= -->
+        <section id="view-admin" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-crown"></i> <span data-i18n="adminPanelTitle">لوحة تحكم الإدارة الشاملة (Admin)</span></h2>
+                    <div style="display: flex; gap: 10px;">
+                        <span class="loyalty-pill"><i class="fas fa-chart-line"></i> <span id="admin-total-orders">0</span> <span data-i18n="ordersCount">طلب</span></span>
+                    </div>
+                </div>
+
+                <!-- Admin Navigation Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchAdminTab('orders', this)"><i class="fas fa-receipt"></i> <span data-i18n="tabOrders">سجل الطلبات وأوقات الخدمة</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('products', this)"><i class="fas fa-coffee"></i> <span data-i18n="tabProducts">إدارة المنيو والأسعار</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('staff', this)"><i class="fas fa-users-cog"></i> <span data-i18n="tabStaff">إدارة الموظفين والباريستا</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('complaints', this)"><i class="fas fa-headset"></i> <span data-i18n="tabComplaints">الشكاوى والتواصل</span></button>
+                    <button class="tab-btn" onclick="switchAdminTab('montage', this)"><i class="fas fa-film"></i> <span data-i18n="tabMontage">المونتاج والعروض الترويجية</span></button>
+                </div>
+
+                <!-- TAB 1: ORDERS & SERVICE TIME -->
+                <div id="admin-tab-orders" class="admin-tab-content">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colOrderNum">رقم الطلب</th>
+                                    <th data-i18n="colItems">الطلبات</th>
+                                    <th data-i18n="colBarista">الموظف المنفذ</th>
+                                    <th data-i18n="colDuration">الوقت المستهلك</th>
+                                    <th data-i18n="colStatus">الحالة</th>
+                                    <th data-i18n="colRating">التقييم</th>
+                                    <th data-i18n="colActions">إجراءات (تعديل / حذف)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PRODUCTS CRUD -->
+                <div id="admin-tab-products" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 id="product-form-title" style="margin-bottom: 10px;" data-i18n="addProductTitle">إضافة منتج جديد للمنيو</h4>
+                        <input type="hidden" id="edit-product-id">
+                        <div class="grid-3">
+                            <input type="text" id="prod-name-ar" class="form-control" placeholder="اسم المنتج (عربي)">
+                            <input type="text" id="prod-name-en" class="form-control" placeholder="Product Name (English)">
+                            <input type="number" id="prod-price" class="form-control" placeholder="السعر (ر.س)">
+                        </div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="saveProduct()"><i class="fas fa-save"></i> <span data-i18n="saveBtn">حفظ المنتج</span></button>
+                            <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="resetProductForm()" data-i18n="cancelBtn">إلغاء</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th data-i18n="colProdAr">الاسم بالعربي</th>
+                                    <th data-i18n="colProdEn">الاسم بالإنجليزي</th>
+                                    <th data-i18n="colPrice">السعر</th>
+                                    <th data-i18n="colActions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: STAFF CRUD -->
+                <div id="admin-tab-staff" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 id="staff-form-title" style="margin-bottom: 10px;" data-i18n="addStaffTitle">إضافة موظف / باريستا جديد</h4>
+                        <input type="hidden" id="edit-staff-id">
+                        <div class="grid-3">
+                            <input type="text" id="staff-name" class="form-control" placeholder="اسم الموظف الكامل">
+                            <input type="text" id="staff-role" class="form-control" placeholder="المسمى (مثال: باريستا / كاشير)">
+                            <input type="tel" id="staff-phone" class="form-control" placeholder="رقم الجوال للتواصل">
+                        </div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="saveStaff()"><i class="fas fa-user-plus"></i> <span data-i18n="saveStaffBtn">حفظ الموظف</span></button>
+                            <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="resetStaffForm()" data-i18n="cancelBtn">إلغاء</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colStaffName">الاسم</th>
+                                    <th data-i18n="colStaffRole">الدور الوظيفي</th>
+                                    <th data-i18n="colStaffPhone">الجوال</th>
+                                    <th data-i18n="colStaffOrders">الطلبات المنجزة</th>
+                                    <th data-i18n="colActions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-staff-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: COMPLAINTS & SUPPORT CRUD -->
+                <div id="admin-tab-complaints" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 10px;" data-i18n="addComplaintTitle">تسجيل ملاحظة / شكوى عميل للمتابعة</h4>
+                        <input type="hidden" id="edit-complaint-id">
+                        <div class="grid-3">
+                            <input type="text" id="comp-customer" class="form-control" placeholder="اسم العميل أو رقم الطلب">
+                            <input type="tel" id="comp-phone" class="form-control" placeholder="رقم جوال العميل (9665...)">
+                            <input type="text" id="comp-text" class="form-control" placeholder="تفاصيل الشكوى أو الملاحظة">
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-primary" onclick="saveComplaint()"><i class="fas fa-plus"></i> <span data-i18n="saveComplaintBtn">حفظ السجل</span></button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="colCompCust">العميل / الطلب</th>
+                                    <th data-i18n="colCompDetails">الملاحظة</th>
+                                    <th data-i18n="colStatus">الحالة</th>
+                                    <th data-i18n="colActions">تواصل وإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-complaints-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: MONTAGE & PROMO MEDIA CRUD -->
+                <div id="admin-tab-montage" class="admin-tab-content" style="display: none;">
+                    <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 10px;" data-i18n="montageTitle">إدارة شاشات العرض والمونتاج الترويجي للكافيه</h4>
+                        <input type="hidden" id="edit-montage-id">
+                        <div class="grid-3">
+                            <input type="text" id="montage-title" class="form-control" placeholder="عنوان العرض / الفيديو الترويجي">
+                            <input type="text" id="montage-desc" class="form-control" placeholder="نص الإعلان الذي يظهر للعملاء">
+                            <input type="text" id="montage-duration" class="form-control" placeholder="مدة العرض (مثال: 15 ثانية)">
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-gold" onclick="saveMontage()"><i class="fas fa-video"></i> <span data-i18n="saveMontageBtn">إضافة للمونتاج</span></button>
+                        </div>
+                    </div>
+                    <div id="admin-montage-list" class="grid-2"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-box">
+            <h2 style="color: var(--primary); margin-bottom: 10px;"><i class="fas fa-shield-alt"></i> <span data-i18n="loginModalTitle">تسجيل الدخول للنظام</span></h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;"    ايوه data-i18n="loginHint">
+                الأدمن: admin / 1234 &nbsp;|&nbsp; الموظف: use / 123
+            </p>
+            <div class="form-group">
+                <label data-i18n="usernameLabel">اسم المستخدم</label>
+                <input type="text" id="login-username" class="form-control" placeholder="admin أو use">
+            </div>
+            <div class="form-group">
+                <label data-i18n="passwordLabel">كلمة المرور</label>
+                <input type="password" id="login-password" class="form-control" placeholder="••••">
+            </div>
+            <p id="login-error" style="color: var(--danger); font-weight: 700; margin-bottom: 10px; display: none;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-primary" style="flex: 1; justify-content: center;" onclick="handleLogin()" data-i18n="loginBtn">دخول</button>
+                <button class="btn btn-outline" style="color: var(--text-main); border-color: #CCC;" onclick="closeModal('login-modal')" data-i18n="cancelBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Display Modal (After Staff Creates Order) -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="modal-box">
+            <span class="status-badge status-preparing" style="font-size: 0.9rem;" data-i18n="orderCreatedBadge">تم إصدار الطلب بنجاح!</span>
+            <h2 style="color: var(--primary);"><span data-i18n="orderNumLabel">طلب رقم</span> <span id="modal-qr-order-num">#101</span></h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;" data-i18n="qrScanPrompt">
+                اطلب من العميل مسح الباركود بكاميرا الجوال (أو اضغط على الباركود لمعاينة صفحة العميل مباشرة)
+            </p>
+            
+            <!-- Clickable QR Code Container -->
+            <div id="qrcode-container" onclick="simulateQrScan()" title="اضغط لمحاكاة مسح العميل للباركود"></div>
+            
+            <p style="font-size: 0.8rem; color: var(--success); font-weight: 700; margin-bottom: 15px;">
+                <i class="fas fa-hand-pointer"></i> <span data-i18n="clickQrHint">تلميح: اضغط على مربع الـ QR أعلاه لفتح صفحة تتبع هذا الطلب فوراً</span>
+            </p>
+
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="closeModal('qr-modal')" data-i18n="doneBtn">تم</button>
+        </div>
+    </div>
+
+    <!-- Post-Receipt Review Flow Modal (Step 1: Google Maps -> Step 2: Barista Rating) -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-box">
+            <!-- Step 1: Google Maps -->
+            <div id="review-step-1">
+                <i class="fas fa-map-marked-alt" style="font-size: 3.5rem; color: #4285F4; margin-bottom: 15px;"></i>
+                <h2 style="color: var(--primary);" data-i18n="thankYouTitle">بالعافية عليك! 🤍</h2>
+                <p style="color: var(--text-muted); margin: 10px 0 20px;" data-i18n="googleReviewPrompt">
+                    شكراً لاختيارك سورة كافيه! تقييمك على قوقل ماب يفرق معنا كثير ويدعمنا للاستمرار.
+                </p>
+                <a href="https://maps.google.com/?q=sora+cafe+rabigh" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; background: #4285F4; margin-bottom: 10px;" onclick="proceedToStaffRating()">
+                    <i class="fab fa-google"></i> <span data-i18n="rateGoogleBtn">قيمنا الآن على قوقل ماب</span>
+                </a>
+                <button class="btn btn-outline" style="color: var(--text-muted); border: none; font-size: 0.85rem;" onclick="proceedToStaffRating()" data-i18n="skipToStaffRating">
+                    الانتقال لتقييم الباريستا ←
+                </button>
+            </div>
+
+            <!-- Step 2: Barista Rating -->
+            <div id="review-step-2" style="display: none;">
+                <i class="fas fa-user-tie" style="font-size: 3.5rem; color: var(--secondary); margin-bottom: 10px;"></i>
+                <h2 style="color: var(--primary);" data-i18n="rateBaristaTitle">قيم خدمة الباريستا</h2>
+                <p style="color: var(--text-muted); margin-top: 5px;">
+                    <span data-i18n="baristaServedYou">قام بخدمتك:</span> <strong id="review-barista-name" style="color: var(--primary);">-</strong>
+                </p>
+                
+                <div class="stars" id="barista-stars">
+                    <i class="fas fa-star" data-val="1" onclick="selectStar(1)"></i>
+                    <i class="fas fa-star" data-val="2" onclick="selectStar(2)"></i>
+                    <i class="fas fa-star" data-val="3" onclick="selectStar(3)"></i>
+                    <i class="fas fa-star" data-val="4" onclick="selectStar(4)"></i>
+                    <i class="fas fa-star" data-val="5" onclick="selectStar(5)"></i>
+                </div>
+
+                <textarea id="barista-review-note" class="form-control" rows="2" placeholder="اكتب كلمة شكر أو ملاحظة للباريستا (اختياري)..." style="margin-bottom: 15px;"></textarea>
+
+                <button class="btn btn-success" style="width: 100%; justify-content: center; padding: 12px;" onclick="submitBaristaRating()">
+                    <i class="fas fa-paper-plane"></i> <span data-i18n="submitRatingBtn">إرسال التقييم</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Digital Menu Modal for Customer -->
+    <div class="modal-overlay" id="menu-modal">
+        <div class="modal-box" style="max-width: 550px;">
+            <h2 style="color: var(--primary); margin-bottom: 15px;"><i class="fas fa-mug-hot"></i> <span data-i18n="soraMenuTitle">منيو سورة كافيه</span></h2>
+            <div id="customer-menu-list" style="max-height: 350px; overflow-y: auto; text-align: start;"></div>
+            <button class="btn btn-primary" style="margin-top: 15px; width: 100%; justify-content: center;" onclick="closeModal('menu-modal')" data-i18n="closeBtn">إغلاق</button>
+        </div>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">سورة كافيه (Sora Café) - رابغ | نظام إدارة الطلبات الذكي وولاء العملاء | تطوير مازن ناصر المولد © 2026</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- 1. TRANSLATIONS (AR / EN) ---
+        const i18n = {
+            ar: {
+                cafeName: "سورة كافيه | Sora Café",
+                cafeLocation: "رابغ - نظام البيجر الذكي والولاء",
+                customerScreen: "شاشة العميل",
+                staffAdminLogin: "دخول الموظفين / الإدارة",
+                logout: "تسجيل خروج",
+                enterOrderPlaceholder: "أدخل رقم الطلب لمتابعته (مثال: 101)...",
+                trackBtn: "تتبع",
+                welcomeCustomer: "أهلاً بك في سورة كافيه!",
+                scanInstruction: "امسح رمز الـ QR الخاص بطلبك أو أدخل رقم الطلب في الأعلى لمتابعة حالة التحضير والتنبيه الصوتي الفوري.",
+                locationBtn: "موقعنا في رابغ",
+                menuBtn: "المنيو الإلكتروني",
+                points: "نقطة",
+                preparedBy: "الباريستا:",
+                statusPreparing: "طلبك قيد التحضير...",
+                statusReady: "طلبك جاهز للاستلام الآن! 🎉",
+                statusCompleted: "تم استلام الطلب بنجاح ✅",
+                unmuteNote: "يرجى التأكد من رفع صوت الجوال لسماع تنبيه الجهوزية المستمر",
+                orderDetails: "تفاصيل الطلب:",
+                confirmReceiptBtn: "تم استلام الطلب (إيقاف الصوت)",
+                gameTitle: "تسلّى بجمع حبات القهوة أثناء انتظار طلبك!",
+                gameDesc: "اضغط على الشاشة لتحريك الكوب والتقاط حبات البن",
+                gameScore: "النتيجة:",
+                loyaltyProgram: "برنامج ولاء سورة كافيه",
+                loyaltyDesc: "أدخل رقم جوالك للاستعلام عن نقاطك أو تفعيل تجميع النقاط مع كل طلب!",
+                checkBtn: "استعلام",
+                staffPanelTitle: "لوحة الكاشير والباريستا",
+                newOrderTitle: "تسجيل طلب جديد + توليد QR",
+                selectBarista: "اسم الموظف / الباريستا المنفذ",
+                customerPhone: "رقم جوال العميل (اختياري لنقاط الولاء)",
+                selectProducts: "اختر المنتجات من المنيو:",
+                totalAmount: "الإجمالي:",
+                createOrderQrBtn: "إصدار الطلب وعرض باركود QR",
+                activeOrdersQueue: "الطلبات النشطة حالياً",
+                adminPanelTitle: "لوحة تحكم الإدارة الشاملة (Admin)",
+                ordersCount: "طلب",
+                tabOrders: "سجل الطلبات وأوقات الخدمة",
+                tabProducts: "إدارة المنيو والأسعار",
+                tabStaff: "إدارة الموظفين والباريستا",
+                tabComplaints: "الشكاوى والتواصل",
+                tabMontage: "المونتاج والعروض الترويجية",
+                colOrderNum: "رقم الطلب",
+                colItems: "الطلبات",
+                colBarista: "الموظف المنفذ",
+                colDuration: "الوقت المستهلك",
+                colStatus: "الحالة",
+                colRating: "التقييم",
+                colActions: "إجراءات",
+                addProductTitle: "إضافة / تعديل منتج في المنيو",
+                saveBtn: "حفظ المنتج",
+                cancelBtn: "إلغاء",
+                colProdAr: "الاسم بالعربي",
+                colProdEn: "الاسم بالإنجليزي",
+                colPrice: "السعر",
+                addStaffTitle: "إضافة / تعديل موظف",
+                saveStaffBtn: "حفظ الموظف",
+                colStaffName: "الاسم",
+                colStaffRole: "الدور الوظيفي",
+                colStaffPhone: "الجوال",
+                colStaffOrders: "الطلبات المنجزة",
+                addComplaintTitle: "تسجيل ملاحظة / شكوى عميل للمتابعة",
+                saveComplaintBtn: "حفظ السجل",
+                colCompCust: "العميل / الطلب",
+                colCompDetails: "الملاحظة",
+                montageTitle: "إدارة شاشات العرض والمونتاج الترويجي للكافيه",
+                saveMontageBtn: "إضافة للمونتاج",
+                loginModalTitle: "تسجيل الدخول للنظام",
+                loginHint: "الأدمن: admin / 1234  |  الموظف: use / 123",
+                usernameLabel: "اسم المستخدم",
+                passwordLabel: "كلمة المرور",
+                loginBtn: "دخول",
+                orderCreatedBadge: "تم إصدار الطلب بنجاح!",
+                orderNumLabel: "طلب رقم",
+                qrScanPrompt: "اطلب من العميل مسح الباركود بكاميرا الجوال (أو اضغط على الباركود لمعاينة صفحة العميل مباشرة)",
+                clickQrHint: "تلميح: اضغط على مربع الـ QR أعلاه لفتح صفحة تتبع هذا الطلب فوراً",
+                doneBtn: "تم",
+                thankYouTitle: "بالعافية عليك! 🤍",
+                googleReviewPrompt: "شكراً لاختيارك سورة كافيه! تقييمك على قوقل ماب يفرق معنا كثير ويدعمنا للاستمرار.",
+                rateGoogleBtn: "قيمنا الآن على قوقل ماب",
+                skipToStaffRating: "الانتقال لتقييم الباريستا ←",
+                rateBaristaTitle: "قيم خدمة الباريستا",
+                baristaServedYou: "قام بخدمتك:",
+                submitRatingBtn: "إرسال التقييم",
+                soraMenuTitle: "منيو سورة كافيه",
+                closeBtn: "إغلاق",
+                footerText: "سورة كافيه (Sora Café) - رابغ | نظام إدارة الطلبات الذكي وولاء العملاء © 2026"
+            },
+            en: {
+                cafeName: "Sora Café | سورة كافيه",
+                cafeLocation: "Rabigh - Smart Digital Pager & Loyalty",
+                customerScreen: "Customer View",
+                staffAdminLogin: "Staff / Admin Login",
+                logout: "Logout",
+                enterOrderPlaceholder: "Enter Order # to track (e.g., 101)...",
+                trackBtn: "Track",
+                welcomeCustomer: "Welcome to Sora Café!",
+                scanInstruction: "Scan your order's QR code or enter your order number above to track preparation status and get loud audio alerts.",
+                locationBtn: "Our Location (Rabigh)",
+                menuBtn: "Digital Menu",
+                points: "Pts",
+                preparedBy: "Barista:",
+                statusPreparing: "Preparing your order...",
+                statusReady: "Your Order is READY! 🎉",
+                statusCompleted: "Order Received ✅",
+                unmuteNote: "Please unmute your phone to hear the continuous ready alarm",
+                orderDetails: "Order Details:",
+                confirmReceiptBtn: "Order Received (Stop Alarm)",
+                gameTitle: "Catch Coffee Beans While Waiting!",
+                gameDesc: "Tap or move cursor on screen to catch coffee beans",
+                gameScore: "Score:",
+                loyaltyProgram: "Sora Café Loyalty Program",
+                loyaltyDesc: "Enter your mobile number to check points or earn points on every order!",
+                checkBtn: "Check",
+                staffPanelTitle: "Cashier & Barista Dashboard",
+                newOrderTitle: "New Order + Generate QR",
+                selectBarista: "Assigned Barista / Staff",
+                customerPhone: "Customer Phone (Optional for Loyalty)",
+                selectProducts: "Select Menu Items:",
+                totalAmount: "Total:",
+                createOrderQrBtn: "Create Order & Show QR Code",
+                activeOrdersQueue: "Active Orders Queue",
+                adminPanelTitle: "Admin Control Panel (Full CRUD)",
+                ordersCount: "Orders",
+                tabOrders: "Orders & Service Time",
+                tabProducts: "Menu & Pricing CRUD",
+                tabStaff: "Staff Management CRUD",
+                tabComplaints: "Complaints & Support",
+                tabMontage: "Montage & Promo Displays",
+                colOrderNum: "Order #",
+                colItems: "Items",
+                colBarista: "Barista",
+                colDuration: "Service Time",
+                colStatus: "Status",
+                colRating: "Rating",
+                colActions: "Actions",
+                addProductTitle: "Add / Edit Menu Product",
+                saveBtn: "Save Product",
+                cancelBtn: "Cancel",
+                colProdAr: "Arabic Name",
+                colProdEn: "English Name",
+                colPrice: "Price",
+                addStaffTitle: "Add / Edit Staff Member",
+                saveStaffBtn: "Save Staff",
+                colStaffName: "Name",
+                colStaffRole: "Role",
+                colStaffPhone: "Phone",
+                colStaffOrders: "Completed Orders",
+                addComplaintTitle: "Log Customer Complaint / Follow-up",
+                saveComplaintBtn: "Save Record",
+                colCompCust: "Customer / Order",
+                colCompDetails: "Details",
+                montageTitle: "Café Promo Montage & Screen Management",
+                saveMontageBtn: "Add Montage",
+                loginModalTitle: "System Login",
+                loginHint: "Admin: admin / 1234  |  Staff: use / 123",
+                usernameLabel: "Username",
+                passwordLabel: "Password",
+                loginBtn: "Login",
+                orderCreatedBadge: "Order Created Successfully!",
+                orderNumLabel: "Order #",
+                qrScanPrompt: "Ask customer to scan QR code (or click the QR code directly to preview customer page)",
+                clickQrHint: "Tip: Click the QR code above to open this order's live tracking page",
+                doneBtn: "Done",
+                thankYouTitle: "Enjoy Your Coffee! 🤍",
+                googleReviewPrompt: "Thank you for choosing Sora Café! Your Google Maps review means the world to us.",
+                rateGoogleBtn: "Rate Us on Google Maps",
+                skipToStaffRating: "Proceed to Barista Rating →",
+                rateBaristaTitle: "Rate Your Barista",
+                baristaServedYou: "Served by:",
+                submitRatingBtn: "Submit Rating",
+                soraMenuTitle: "Sora Café Menu",
+                closeBtn: "Close",
+                footerText: "Sora Café - Rabigh | Smart Order & Loyalty System © 2026"
+            }
+        };
+
+        let currentLang = 'ar';
+
+        // --- 2. INITIAL STATE & LOCALSTORAGE PERSISTENCE ---
+        const defaultProducts = [
+            { id: 1, nameAr: "قهوة اليوم", nameEn: "Coffee of the Day", price: 10 },
+            { id: 2, nameAr: "بودينق سورة", nameEn: "Sora Pudding", price: 16 },
+            { id: 3, nameAr: "فلات وايت", nameEn: "Flat White", price: 14 },
+            { id: 4, nameAr: "كركديه بارد", nameEn: "Iced Hibiscus", price: 15 },
+            { id: 5, nameAr: "حلا اليوم", nameEn: "Dessert of the Day", price: 18 },
+            { id: 6, nameAr: "سبانش لاتيه", nameEn: "Spanish Latte", price: 17 }
+        ];
+
+        const defaultStaff = [
+            { id: 1, name: "أحمد الحربي", role: "باريستا أول", phone: "966500000001" },
+            { id: 2, name: "سالم المولد", role: "كاشير وباريستا", phone: "966500000002" }
+        ];
+
+        const defaultOrders = [
+            {
+                id: 101,
+                items: [{ nameAr: "قهوة اليوم", nameEn: "Coffee of the Day", price: 10 }, { nameAr: "بودينق سورة", nameEn: "Sora Pudding", price: 16 }],
+                total: 26,
+                barista: "أحمد الحربي",
+                phone: "0551234567",
+                status: "preparing", // preparing, ready, completed
+                createdAt: Date.now() - 180000, // 3 mins ago
+                readyAt: null,
+                completedAt: null,
+                rating: 0
+            }
+        ];
+
+        const defaultComplaints = [
+            { id: 1, customer: "عميل #98", phone: "966546971546", text: "استفسار عن توفر حلا البودينق في الفترة المسائية", status: "تم التواصل ✅" }
+        ];
+
+        const defaultMontage = [
+            { id: 1, title: "عرض قهوة اليوم + بودينق", desc: "استمتع بقهوة اليوم مع بودينق سورة بسعر 24 ريال فقط!", duration: "15 ثانية" }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('sora_products')) || defaultProducts;
+        let staffList = JSON.parse(localStorage.getItem('sora_staff')) || defaultStaff;
+        let orders = JSON.parse(localStorage.getItem('sora_orders')) || defaultOrders;
+        let complaints = JSON.parse(localStorage.getItem('sora_complaints')) || defaultComplaints;
+        let montageList = JSON.parse(localStorage.getItem('sora_montage')) || defaultMontage;
+        let loyaltyDB = JSON.parse(localStorage.getItem('sora_loyalty')) || { "0551234567": 50 };
+
+        let selectedProductIds = [];
+        let activeTrackedOrderId = null;
+        let lastCreatedOrderId = null;
+        let currentUserRole = null; // 'admin' or 'staff'
+        let selectedStarRating = 5;
+
+        function saveData() {
+            localStorage.setItem('sora_products', JSON.stringify(products));
+            localStorage.setItem('sora_staff', JSON.stringify(staffList));
+            localStorage.setItem('sora_orders', JSON.stringify(orders));
+            localStorage.setItem('sora_complaints', JSON.stringify(complaints));
+            localStorage.setItem('sora_montage', JSON.stringify(montageList));
+            localStorage.setItem('sora_loyalty', JSON.stringify(loyaltyDB));
+        }
+
+        // --- 3. CONTINUOUS LOUD ALARM SOUND (WEB AUDIO API) ---
+        let audioCtx = null;
+        let alarmInterval = null;
+
+        function startContinuousAlarm() {
+            if (alarmInterval) return; // Already ringing
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const playBeepSequence = () => {
+                    const now = audioCtx.currentTime;
+                    [880, 1100, 1320].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+                        gain.gain.setValueAtTime(0.4, now + idx * 0.15); // Loud volume
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.15 + 0.14);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.15);
+                        osc.stop(now + idx * 0.15 + 0.14);
+                    });
+                };
+
+                playBeepSequence();
+                alarmInterval = setInterval(playBeepSequence, 1200);
+            } catch (e) {
+                console.log("Audio autoplay waiting for user interaction");
+            }
+        }
+
+        function stopContinuousAlarm() {
+            if (alarmInterval) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+        }
+
+        // --- 4. URL PARAMETER CHECK (DIRECT QR SCAN LANDING) ---
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderParam = urlParams.get('order');
+            if (orderParam) {
+                trackOrder(parseInt(orderParam));
+            }
+        }
+
+        // --- 5. LANGUAGE SWITCHING ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.body.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            document.getElementById('lang-btn').querySelector('span').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[currentLang][key]) el.placeholder = i18n[currentLang][key];
+            });
+
+            renderAll();
+        }
+
+        // --- 6. NAVIGATION & AUTHENTICATION ---
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            renderAll();
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-modal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function handleLogin() {
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+            const errEl = document.getElementById('login-error');
+
+            if (user === 'admin' && pass === '1234') {
+                currentUserRole = 'admin';
+                closeModal('login-modal');
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-flex';
+                switchView('admin');
+            } else if (user === 'use' && pass === '123') {
+                currentUserRole = 'staff';
+                closeModal('login-modal');
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-flex';
+                switchView('staff');
+            } else {
+                errEl.textContent = currentLang === 'ar' ? 'بيانات الدخول غير صحيحة!' : 'Invalid credentials!';
+                errEl.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            currentUserRole = null;
+            document.getElementById('nav-login').style.display = 'inline-flex';
+            document.getElementById('nav-logout').style.display = 'none';
+            switchView('customer');
+        }
+
+        // --- 7. CUSTOMER TRACKING & LOYALTY ---
+        function loadOrderByInput() {
+            const val = parseInt(document.getElementById('manual-order-input').value);
+            if (val) trackOrder(val);
+        }
+
+        function trackOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) {
+                alert(currentLang === 'ar' ? 'رقم الطلب غير موجود!' : 'Order not found!');
+                return;
+            }
+            activeTrackedOrderId = orderId;
+            switchView('customer');
+            renderCustomerView();
+        }
+
+        function renderCustomerView() {
+            const noOrderEl = document.getElementById('no-order-state');
+            const activeOrderEl = document.getElementById('active-order-state');
+
+            if (!activeTrackedOrderId) {
+                noOrderEl.style.display = 'block';
+                activeOrderEl.style.display = 'none';
+                stopContinuousAlarm();
+                return;
+            }
+
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (!order) return;
+
+            noOrderEl.style.display = 'none';
+            activeOrderEl.style.display = 'block';
+
+            const ledEl = document.getElementById('cust-led-number');
+            const badgeEl = document.getElementById('cust-status-badge');
+            const confirmBtn = document.getElementById('btn-confirm-receipt');
+
+            ledEl.textContent = '#' + order.id;
+            document.getElementById('cust-barista').textContent = order.barista;
+
+            const itemsStr = order.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(' + ');
+            document.getElementById('cust-items-list').textContent = itemsStr + ` (${order.total} ${currentLang === 'ar' ? 'ر.س' : 'SAR'})`;
+
+            // Loyalty points
+            const pts = order.phone && loyaltyDB[order.phone] ? loyaltyDB[order.phone] : 0;
+            document.getElementById('cust-points').textContent = pts;
+
+            // Status logic
+            if (order.status === 'preparing') {
+                ledEl.classList.remove('ready-glow');
+                badgeEl.className = 'status-badge status-preparing';
+                badgeEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${i18n[currentLang].statusPreparing}`;
+                confirmBtn.style.display = 'none';
+                stopContinuousAlarm();
+            } else if (order.status === 'ready') {
+                ledEl.classList.add('ready-glow');
+                badgeEl.className = 'status-badge status-ready';
+                badgeEl.innerHTML = `<i class="fas fa-bell"></i> ${i18n[currentLang].statusReady}`;
+                confirmBtn.style.display = 'inline-flex';
+                startContinuousAlarm();
+            } else {
+                ledEl.classList.remove('ready-glow');
+                badgeEl.className = 'status-badge status-completed';
+                badgeEl.innerHTML = `<i class="fas fa-check-circle"></i> ${i18n[currentLang].statusCompleted}`;
+                confirmBtn.style.display = 'none';
+                stopContinuousAlarm();
+            }
+        }
+
+        function confirmOrderReceipt() {
+            stopContinuousAlarm();
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (order) {
+                order.status = 'completed';
+                order.completedAt = Date.now();
+                saveData();
+                renderAll();
+
+                // Open Post-Receipt Review Flow (Google Maps -> Barista)
+                document.getElementById('review-step-1').style.display = 'block';
+                document.getElementById('review-step-2').style.display = 'none';
+                document.getElementById('review-barista-name').textContent = order.barista;
+                document.getElementById('review-modal').classList.add('active');
+            }
+        }
+
+        function proceedToStaffRating() {
+            document.getElementById('review-step-1').style.display = 'none';
+            document.getElementById('review-step-2').style.display = 'block';
+            selectStar(5);
+        }
+
+        function selectStar(val) {
+            selectedStarRating = val;
+            document.querySelectorAll('#barista-stars i').forEach(star => {
+                const sVal = parseInt(star.getAttribute('data-val'));
+                star.classList.toggle('active', sVal <= val);
+            });
+        }
+
+        function submitBaristaRating() {
+            const order = orders.find(o => o.id === activeTrackedOrderId);
+            if (order) {
+                order.rating = selectedStarRating;
+                saveData();
+                renderAll();
+            }
+            closeModal('review-modal');
+            alert(currentLang === 'ar' ? 'شكراً لتقييمك! نتمنى لك يوماً سعيداً ☕' : 'Thank you for your feedback! ☕');
+        }
+
+        function checkLoyaltyPoints() {
+            const phone = document.getElementById('loyalty-phone-check').value.trim();
+            const resEl = document.getElementById('loyalty-result');
+            if (!phone) return;
+            if (!loyaltyDB[phone]) loyaltyDB[phone] = 10; // Welcome bonus
+            saveData();
+            resEl.textContent = currentLang === 'ar' 
+                ? `رصيدك الحالي: ${loyaltyDB[phone]} نقطة ولاء ✨` 
+                : `Current Balance: ${loyaltyDB[phone]} Loyalty Points ✨`;
+        }
+
+        function showMenuModal() {
+            const list = document.getElementById('customer-menu-list');
+            list.innerHTML = products.map(p => `
+                <div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #EEE;">
+                    <strong>${currentLang === 'ar' ? p.nameAr : p.nameEn}</strong>
+                    <span style="color:var(--primary); font-weight:800;">${p.price} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}</span>
+                </div>
+            `).join('');
+            document.getElementById('menu-modal').classList.add('active');
+        }
+
+        // --- 8. STAFF OPERATIONS & QR GENERATION ---
+        function toggleProductSelection(id) {
+            const idx = selectedProductIds.indexOf(id);
+            if (idx > -1) selectedProductIds.splice(idx, 1);
+            else selectedProductIds.push(id);
+            renderStaffView();
+        }
+
+        function createNewOrder() {
+            if (selectedProductIds.length === 0) {
+                alert(currentLang === 'ar' ? 'يرجى اختيار منتج واحد على الأقل!' : 'Please select at least one product!');
+                return;
+            }
+
+            const barista = document.getElementById('staff-select-barista').value;
+            const phone = document.getElementById('order-customer-phone').value.trim();
+            const chosenItems = selectedProductIds.map(id => products.find(p => p.id === id));
+            const total = chosenItems.reduce((sum, item) => sum + Number(item.price), 0);
+
+            const nextId = orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 101;
+
+            const newOrder = {
+                id: nextId,
+                items: chosenItems,
+                total: total,
+                barista: barista,
+                phone: phone,
+                status: 'preparing',
+                createdAt: Date.now(),
+                readyAt: null,
+                completedAt: null,
+                rating: 0
+            };
+
+            // Add Loyalty Points (1 point per SAR)
+            if (phone) {
+                loyaltyDB[phone] = (loyaltyDB[phone] || 0) + total;
+            }
+
+            orders.unshift(newOrder);
+            selectedProductIds = [];
+            document.getElementById('order-customer-phone').value = '';
+            saveData();
+            renderAll();
+
+            // Show Unique QR Code for this Order
+            showOrderQrModal(nextId);
+        }
+
+        function showOrderQrModal(orderId) {
+            lastCreatedOrderId = orderId;
+            document.getElementById('modal-qr-order-num').textContent = '#' + orderId;
+            const qrContainer = document.getElementById('qrcode-container');
+            qrContainer.innerHTML = '';
+
+            // Build unique URL with ?order=orderId
+            const baseUrl = window.location.href.split('?')[0];
+            const trackingUrl = `${baseUrl}?order=${orderId}`;
+
+            new QRCode(qrContainer, {
+                text: trackingUrl,
+                width: 180,
+                height: 180,
+                colorDark: "#4A2C18",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            document.getElementById('qr-modal').classList.add('active');
+        }
+
+        function simulateQrScan() {
+            closeModal('qr-modal');
+            if (lastCreatedOrderId) {
+                trackOrder(lastCreatedOrderId);
+            }
+        }
+
+        function markOrderReady(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'ready';
+                order.readyAt = Date.now();
+                saveData();
+                renderAll();
+            }
+        }
+
+        function renderStaffView() {
+            // Populate Baristas Dropdown
+            const baristaSelect = document.getElementById('staff-select-barista');
+            baristaSelect.innerHTML = staffList.map(s => `<option value="${s.name}">${s.name} (${s.role})</option>`).join('');
+
+            // Render Menu Grid
+            const menuGrid = document.getElementById('staff-menu-grid');
+            menuGrid.innerHTML = products.map(p => {
+                const isSelected = selectedProductIds.includes(p.id);
+                return `
+                    <div class="menu-item-btn ${isSelected ? 'selected' : ''}" onclick="toggleProductSelection(${p.id})">
+                        <div style="font-weight:800; color:var(--primary);">${currentLang === 'ar' ? p.nameAr : p.nameEn}</div>
+                        <div style="font-size:0.85rem; color:var(--success); font-weight:700;">${p.price} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Total Price
+            const total = selectedProductIds.reduce((sum, id) => {
+                const p = products.find(item => item.id === id);
+                return sum + (p ? Number(p.price) : 0);
+            }, 0);
+            document.getElementById('order-total-price').textContent = `${total} ${currentLang === 'ar' ? 'ر.س' : 'SAR'}`;
+
+            // Render Active Orders
+            const queueEl = document.getElementById('staff-orders-list');
+            const activeOrders = orders.filter(o => o.status !== 'completed');
+            queueEl.innerHTML = activeOrders.length === 0 
+                ? `<p style="color:var(--text-muted); text-align:center;">${currentLang === 'ar' ? 'لا توجد طلبات نشطة حالياً' : 'No active orders'}</p>`
+                : activeOrders.map(o => `
+                    <div style="background:var(--bg-main); padding:15px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; border-right: 4px solid ${o.status === 'ready' ? 'var(--success)' : 'var(--warning)'};">
+                        <div>
+                            <strong style="font-size:1.1rem; color:var(--primary);">#${o.id}</strong> - <span>${o.barista}</span>
+                            <div style="font-size:0.85rem; color:var(--text-muted);">${o.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(', ')}</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-outline" style="color:var(--primary); border-color:var(--primary);" onclick="showOrderQrModal(${o.id})" title="عرض QR">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                            ${o.status === 'preparing' ? `
+                                <button class="btn btn-success" onclick="markOrderReady(${o.id})">
+                                    <i class="fas fa-bell"></i> ${currentLang === 'ar' ? 'جاهز (رنين)' : 'Ready (Ring)'}
+                                </button>
+                            ` : `<span class="badge" style="color:var(--success); font-weight:800;">${currentLang === 'ar' ? 'يرن الآن 🔔' : 'Ringing 🔔'}</span>`}
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // --- 9. ADMIN FULL CRUD OPERATIONS ---
+        function switchAdminTab(tabName, btn) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('admin-tab-' + tabName).style.display = 'block';
+            btn.classList.add('active');
+        }
+
+        function formatDuration(ms) {
+            if (!ms || ms < 0) return currentLang === 'ar' ? 'قيد التنفيذ...' : 'In progress...';
+            const totalSec = Math.floor(ms / 1000);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return currentLang === 'ar' ? `${mins} د و ${secs} ث` : `${mins}m ${secs}s`;
+        }
+
+        // Orders CRUD (Edit Status / Delete)
+        function toggleOrderStatusAdmin(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            if (order.status === 'preparing') {
+                order.status = 'ready';
+                order.readyAt = Date.now();
+            } else if (order.status === 'ready') {
+                order.status = 'completed';
+                order.completedAt = Date.now();
+            } else {
+                order.status = 'preparing';
+            }
+            saveData();
+            renderAll();
+        }
+
+        function deleteOrderAdmin(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            saveData();
+            renderAll();
+        }
+
+        // Products CRUD (Add, Edit, Delete)
+        function saveProduct() {
+            const id = document.getElementById('edit-product-id').value;
+            const nameAr = document.getElementById('prod-name-ar').value.trim();
+            const nameEn = document.getElementById('prod-name-en').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+
+            if (!nameAr || !nameEn || isNaN(price)) return;
+
+            if (id) {
+                const prod = products.find(p => p.id == id);
+                if (prod) { prod.nameAr = nameAr; prod.nameEn = nameEn; prod.price = price; }
+            } else {
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({ id: newId, nameAr, nameEn, price });
+            }
+            resetProductForm();
+            saveData();
+            renderAll();
+        }
+
+        function editProduct(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            document.getElementById('edit-product-id').value = prod.id;
+            document.getElementById('prod-name-ar').value = prod.nameAr;
+            document.getElementById('prod-name-en').value = prod.nameEn;
+            document.getElementById('prod-price').value = prod.price;
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function resetProductForm() {
+            document.getElementById('edit-product-id').value = '';
+            document.getElementById('prod-name-ar').value = '';
+            document.getElementById('prod-name-en').value = '';
+            document.getElementById('prod-price').value = '';
+        }
+
+        // Staff CRUD (Add, Edit, Delete)
+        function saveStaff() {
+            const id = document.getElementById('edit-staff-id').value;
+            const name = document.getElementById('staff-name').value.trim();
+            const role = document.getElementById('staff-role').value.trim();
+            const phone = document.getElementById('staff-phone').value.trim();
+
+            if (!name || !role) return;
+
+            if (id) {
+                const st = staffList.find(s => s.id == id);
+                if (st) { st.name = name; st.role = role; st.phone = phone; }
+            } else {
+                const newId = staffList.length > 0 ? Math.max(...staffList.map(s => s.id)) + 1 : 1;
+                staffList.push({ id: newId, name, role, phone });
+            }
+            resetStaffForm();
+            saveData();
+            renderAll();
+        }
+
+        function editStaff(id) {
+            const st = staffList.find(s => s.id === id);
+            if (!st) return;
+            document.getElementById('edit-staff-id').value = st.id;
+            document.getElementById('staff-name').value = st.name;
+            document.getElementById('staff-role').value = st.role;
+            document.getElementById('staff-phone').value = st.phone;
+        }
+
+        function deleteStaff(id) {
+            staffList = staffList.filter(s => s.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function resetStaffForm() {
+            document.getElementById('edit-staff-id').value = '';
+            document.getElementById('staff-name').value = '';
+            document.getElementById('staff-role').value = '';
+            document.getElementById('staff-phone').value = '';
+        }
+
+        // Complaints CRUD
+        function saveComplaint() {
+            const customer = document.getElementById('comp-customer').value.trim();
+            const phone = document.getElementById('comp-phone').value.trim();
+            const text = document.getElementById('comp-text').value.trim();
+            if (!customer || !text) return;
+
+            const newId = complaints.length > 0 ? Math.max(...complaints.map(c => c.id)) + 1 : 1;
+            complaints.unshift({ id: newId, customer, phone, text, status: 'قيد المتابعة ⏳' });
+
+            document.getElementById('comp-customer').value = '';
+            document.getElementById('comp-phone').value = '';
+            document.getElementById('comp-text').value = '';
+            saveData();
+            renderAll();
+        }
+
+        function toggleComplaintStatus(id) {
+            const c = complaints.find(item => item.id === id);
+            if (c) {
+                c.status = c.status.includes('تم') ? 'قيد المتابعة ⏳' : 'تم التواصل ✅';
+                saveData();
+                renderAll();
+            }
+        }
+
+        function deleteComplaint(id) {
+            complaints = complaints.filter(c => c.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        // Montage CRUD
+        function saveMontage() {
+            const id = document.getElementById('edit-montage-id').value;
+            const title = document.getElementById('montage-title').value.trim();
+            const desc = document.getElementById('montage-desc').value.trim();
+            const duration = document.getElementById('montage-duration').value.trim();
+            if (!title) return;
+
+            if (id) {
+                const m = montageList.find(item => item.id == id);
+                if (m) { m.title = title; m.desc = desc; m.duration = duration; }
+            } else {
+                const newId = montageList.length > 0 ? Math.max(...montageList.map(m => m.id)) + 1 : 1;
+                montageList.push({ id: newId, title, desc, duration });
+            }
+
+            document.getElementById('edit-montage-id').value = '';
+            document.getElementById('montage-title').value = '';
+            document.getElementById('montage-desc').value = '';
+            document.getElementById('montage-duration').value = '';
+            saveData();
+            renderAll();
+        }
+
+        function editMontage(id) {
+            const m = montageList.find(item => item.id === id);
+            if (!m) return;
+            document.getElementById('edit-montage-id').value = m.id;
+            document.getElementById('montage-title').value = m.title;
+            document.getElementById('montage-desc').value = m.desc;
+            document.getElementById('montage-duration').value = m.duration;
+        }
+
+        function deleteMontage(id) {
+            montageList = montageList.filter(m => m.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function renderAdminView() {
+            document.getElementById('admin-total-orders').textContent = orders.length;
+
+            // 1. Orders Table
+            document.getElementById('admin-orders-tbody').innerHTML = orders.map(o => {
+                const endTime = o.completedAt || o.readyAt || Date.now();
+                const duration = formatDuration(endTime - o.createdAt);
+                return `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${o.items.map(i => currentLang === 'ar' ? i.nameAr : i.nameEn).join(', ')}</td>
+                        <td>${o.barista}</td>
+                        <td><span style="color:var(--primary); font-weight:700;">${duration}</span></td>
+                        <td>${o.status}</td>
+                        <td>${o.rating > 0 ? '⭐'.repeat(o.rating) : '-'}</td>
+                        <td>
+                            <button class="btn btn-warning" style="padding:5px 10px;" onclick="toggleOrderStatusAdmin(${o.id})" title="تغيير الحالة"><i class="fas fa-sync-alt"></i></button>
+                            <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteOrderAdmin(${o.id})" title="حذف"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Products Table
+            document.getElementById('admin-products-tbody').innerHTML = products.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.nameAr}</td>
+                    <td>${p.nameEn}</td>
+                    <td><strong>${p.price} ر.س</strong></td>
+                    <td>
+                        <button class="btn btn-warning" style="padding:5px 10px;" onclick="editProduct(${p.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteProduct(${p.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 3. Staff Table
+            document.getElementById('admin-staff-tbody').innerHTML = staffList.map(s => {
+                const count = orders.filter(o => o.barista === s.name).length;
+                return `
+                    <tr>
+                        <td><strong>${s.name}</strong></td>
+                        <td>${s.role}</td>
+                        <td>${s.phone || '-'}</td>
+                        <td><span class="loyalty-pill">${count}</span></td>
+                        <td>
+                            <button class="btn btn-warning" style="padding:5px 10px;" onclick="editStaff(${s.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteStaff(${s.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 4. Complaints Table
+            document.getElementById('admin-complaints-tbody').innerHTML = complaints.map(c => `
+                <tr>
+                    <td><strong>${c.customer}</strong><br><small>${c.phone}</small></td>
+                    <td>${c.text}</td>
+                    <td>${c.status}</td>
+                    <td>
+                        <a href="https://wa.me/${c.phone}" target="_blank" class="btn btn-success" style="padding:5px 10px;" title="واتساب"><i class="fab fa-whatsapp"></i></a>
+                        <button class="btn btn-warning" style="padding:5px 10px;" onclick="toggleComplaintStatus(${c.id})"><i class="fas fa-check"></i></button>
+                        <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteComplaint(${c.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 5. Montage Cards
+            document.getElementById('admin-montage-list').innerHTML = montageList.map(m => `
+                <div style="background:var(--bg-main); padding:15px; border-radius:12px; border:1px solid var(--secondary);">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4 style="color:var(--primary);"><i class="fas fa-play-circle"></i> ${m.title}</h4>
+                        <span style="font-size:0.8rem; background:var(--secondary); padding:2px 8px; border-radius:6px;">${m.duration}</span>
+                    </div>
+                    <p style="margin:10px 0; font-size:0.9rem;">${m.desc}</p>
+                    <button class="btn btn-warning" style="padding:5px 10px;" onclick="editMontage(${m.id})"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteMontage(${m.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // --- 10. MINI-GAME FOR WAITING CUSTOMERS ---
+        function initCoffeeGame() {
+            const canvas = document.getElementById('coffee-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let cupX = 130;
+            let beanX = Math.random() * 260;
+            let beanY = 0;
+            let score = 0;
+
+            canvas.addEventListener('mousemove', e => {
+                const rect = canvas.getBoundingClientRect();
+                cupX = e.clientX - rect.left - 20;
+            });
+
+            canvas.addEventListener('touchmove', e => {
+                const rect = canvas.getBoundingClientRect();
+                cupX = e.touches[0].clientX - rect.left - 20;
+            });
+
+            setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // Draw Cup
+                ctx.fillStyle = '#D4A373';
+                ctx.fillRect(cupX, 130, 45, 25);
+                // Draw Coffee Bean
+                ctx.fillStyle = '#FF9F1C';
+                ctx.beginPath();
+                ctx.arc(beanX, beanY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                beanY += 3;
+                if (beanY > 125 && beanX > cupX - 10 && beanX < cupX + 55) {
+                    score += 10;
+                    document.getElementById('game-score-val').textContent = score;
+                    beanY = 0;
+                    beanX = Math.random() * 260 + 20;
+                } else if (beanY > 160) {
+                    beanY = 0;
+                    beanX = Math.random() * 260 + 20;
+                }
+            }, 30);
+        }
+
+        // --- MASTER RENDER & SYNC ---
+        function renderAll() {
+            renderCustomerView();
+            renderStaffView();
+            renderAdminView();
+        }
+
+        // Sync across tabs if opened in multiple windows (e.g., Cashier tab + Customer QR tab)
+        window.addEventListener('storage', () => {
+            products = JSON.parse(localStorage.getItem('sora_products')) || defaultProducts;
+            staffList = JSON.parse(localStorage.getItem('sora_staff')) || defaultStaff;
+            orders = JSON.parse(localStorage.getItem('sora_orders')) || defaultOrders;
+            complaints = JSON.parse(localStorage.getItem('sora_complaints')) || defaultComplaints;
+            montageList = JSON.parse(localStorage.getItem('sora_montage')) || defaultMontage;
+            loyaltyDB = JSON.parse(localStorage.getItem('sora_loyalty')) || {};
+            renderAll();
+        });
+
+        window.onload = () => {
+            checkUrlParams();
+            renderAll();
+            initCoffeeGame();
+        };
+    </script>
+</body>
+</html>(localStorage.getItem('sora_montage')) || defaultMontage;
+            loyaltyDB = JSON.parse(localStorage.getItem('sora_loyalty')) || {};
+            renderAll();
+        });
+
+        window.onload = () => {
+            checkUrlParams();
+            renderAll();
+            initCoffeeGame();
+        };
+    </script>
+</body>
+</html>
